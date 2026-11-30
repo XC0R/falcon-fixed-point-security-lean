@@ -37,7 +37,9 @@ restart loop and the whole signer `signMsgX`; range checks; the split path and
 half-spectrum storage; words (here `C.word = none`; `(i + 64)`-bit words are
 `Exec.SignWordHop1024`). Also: the PRNG (`ub` is ideal); the unbounded loop (`fuel = 128`);
 SamplerZ's floating/fixed-point arithmetic (`x`, `ccs`, `r` exact in `ℚ`); NIST's 79-bit table
-(`tab79` is ours); more than `2²⁹` signing queries (Falcon's bound is `2⁶⁴`). -/
+(`tab79` is ours); more than `2²⁹` signing queries (Falcon's bound is `2⁶⁴`; for the executable
+signer in `Q64.Scope1024` on `Q64.Key64` keys, `Q64.q64Final1024` covers `K ≤ 2⁶⁴` signing
+attempts). -/
 
 @[expose] public section
 

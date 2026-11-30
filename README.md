@@ -48,10 +48,23 @@ Release 0.6.0 adds Falcon-1024 (`n = 1024`): S8 and hop B at tree depth 10, and 
 (the per-key check, the signer with its integer ranges and words, SamplerZ at Falcon-1024's `σmin`, encodings and
 verification against the round-3 Falcon-1024 KAT file, design-space equivalences and witnesses, and certified
 interval reference vectors). The executable signer with the executable SamplerZ is composed with hop B at the 128-bit
-type and at the λ = 256 level for at most `2²⁹` signing queries, also on keys passing the per-key check; the λ = 256
-statement is meaningful only with SamplerZ shift rejection. See
+type and at the λ = 256 level for at most `2²⁹` signing attempts (signing-oracle calls, restarts included), also on
+keys passing the per-key check; the λ = 256 statement is meaningful only with SamplerZ shift rejection. See
 [S8 at Falcon-1024](#s8-at-falcon-1024-tree-depth-10), [Hop B at Falcon-1024](#hop-b-at-falcon-1024-tree-depth-10)
 and [LIMITS.md](LIMITS.md).
+
+Release 0.7.0 adds, at Falcon-1024 and at Falcon-512, the executable signer with the executable SamplerZ (with shift
+rejection) against exact Falcon signing for at most `K ≤ 2⁶⁴` signing attempts along every execution, at `λ″ = 256`
+(`Q64.q64Final1024`) and `λ″ = 128` (`Q64.q64Final512`), for keys passing the per-key check of the executable track
+(`Exec.check1024`, resp. `Exec.check`) and an extended per-key check (`Exec.check64`, `Exec.check64_512`) whose
+soundness is proved. The statement (below) quantifies over the choices in the scope of 0.6.0's composed theorems with
+shift rejection and `xn = 32` (`Q64.Scope1024`, resp. `Q64.Scope512`; their field `AdmN 10 C`, resp. `Adm C`, holds for
+the evaluated choices by `#eval` only), 0.6.0's ideal worlds, the key (`Q64.Key64`, resp. `Q64.Key64_512`), `1 ≤ T`,
+`K ≤ 2⁶⁴` signing attempts, a measurable event and the auxiliary oracles; which keys pass the checks is shown only by
+running them on the round-3 KAT keys. The statements of 0.6.0 are unchanged; their query bounds (at Falcon-1024 `2²⁹`
+for the composed theorems, `2³⁸` and `2⁵³` for hop B alone; at Falcon-512 `2³⁰` to `2³⁹`) are those of their own
+theorems. See [Results at 2^64 signing attempts](#results-at-264-signing-attempts-falcon-1024-and-falcon-512) and
+[LIMITS.md](LIMITS.md#the-264-results-falcon-1024-and-falcon-512).
 
 Scope: the theorems are proved for leaf standard deviations in `[1.277, 2]` (both Falcon parameter sets have
 `σmin ≥ 1.2778`, `σmax = 1.8205`), with explicit conditions in place of the paper's smoothing-parameter hypotheses
@@ -208,6 +221,10 @@ hypotheses of `falcon512_exact64n'`).
 along every execution) on a run whose SamplerZ answers are clamped to within `30.5` of the true centres; the clamp
 costs `≤ 2⁻¹⁴¹` in X and in Y. Composed with hop A (`falcon512_exact64n'`), F′ against Y loses 5 bits (`2⁻¹²⁶` to
 `2⁻¹³¹`). The values, not proved, are about `2⁻³⁶·⁵` (`2³⁹·s2B 30.5 δ127`) and `2⁻⁹·⁴⁹` (`2³⁰·s2B 30.5 δ63`).
+The query bounds of this section are those of its theorems (model signers, every `KeyBP.Good` key, perfect
+SamplerZ). For the executable signer in `Q64.Scope512` on `Q64.Key64_512` keys (passing `Exec.check` and
+`Exec.check64_512`), `Q64.q64Final512` covers `K ≤ 2⁶⁴` signing attempts
+([below](#results-at-264-signing-attempts-falcon-1024-and-falcon-512)).
 
 `test/Axioms.lean` and `test/S7Axioms.lean` check with `#guard_msgs` that each theorem above
 (`discreteGaussianSum_eq_fourier` through `discreteGaussianSum_mem`, which rewrites with it; the hop B theorems in
@@ -255,9 +272,12 @@ about `2⁻⁸·⁴⁵` for `2²⁹·s2B1024 41.5` at a uniform `2⁻⁴²` (abo
 in F′, `T·2⁻¹³¹` in Y); the last five are at the `λ = 256` level (`T·2⁻²⁵⁴` in F′, `T·2⁻²⁵⁹` in Y, 5 bits as at
 Falcon-512), with both hops at the centre budget `2⁻¹⁰` (at `2⁻⁹` the exponent of `h36` is `0.3048` at `λ = 256` and
 `0.3084` at `λ = 259`, above `1/4`, so `h36` fails for every `N`; values). The composed theorems cover at most `2²⁹`
-signing queries (Falcon's `2⁶⁴`; hop B alone `2³⁸` at `λ = 131`, `2⁵³` at `λ = 259`). `Close δ` is a hypothesis here;
-the executable track's per-key check `Exec.check1024` is proved to give `KeyBP.Good σ1024 δ` for every key that passes
-it (`Exec.check1024_sound`, [below](#arithmetic-and-key-expansion)), and no key is proved to pass it.
+signing attempts (Falcon's `2⁶⁴`; hop B alone `2³⁸` at `λ = 131`, `2⁵³` at `λ = 259`); for the executable signer in
+`Q64.Scope1024` on `Q64.Key64` keys (passing `Exec.check1024` and `Exec.check64`), `Q64.q64Final1024` covers
+`K ≤ 2⁶⁴` signing attempts ([below](#results-at-264-signing-attempts-falcon-1024-and-falcon-512)).
+`Close δ` is a hypothesis here; the executable track's per-key check `Exec.check1024` is proved to give
+`KeyBP.Good σ1024 δ` for every key that passes it (`Exec.check1024_sound`, [below](#arithmetic-and-key-expansion)), and
+no key is proved to pass it.
 
 `test/ErrorsFalcon1024.lean` checks with `#guard_msgs` that each theorem of this section and the depth-generic
 theorems it instantiates depend only on `propext`, `Classical.choice` and `Quot.sound`.
@@ -442,7 +462,9 @@ rejection (no call reaches a shift `≥ 64`) ([LIMITS.md](LIMITS.md), E26). Ther
 calls keeps the factor `2^(1/64)` at both thresholds (`thresh_sampler1024`, `thresh_sampler1024_256`), and
 `Exec.falcon1024_exec_sampler_vs_true(256)` compose it with the signer. With saturated shifts the additive `2⁻⁷⁰`
 makes them empty for success `≤ 2⁻⁷⁰` and is most of the threshold for `T ≤ 2⁵⁵` (128-bit type) and `T ≤ 2¹⁸³` (λ =
-256 level); the λ = 256 statement is meaningful only with shift rejection.
+256 level); the λ = 256 statement is meaningful only with shift rejection. The `2⁶⁴` results use, in place of `εZ`,
+the per-call bounds `Q64.hs1024`, `Q64.hs512` at orders `a_S = 8192` (79-bit table) and `1280` (72-bit table)
+([below](#results-at-264-signing-attempts-falcon-1024-and-falcon-512)).
 
 ### Design-space pairs
 
@@ -534,6 +556,67 @@ Fouque, Lachguel and Prest asks, on its slide "KAT conformance", "Alternative se
 and the NIST pqc-forum thread "Fixed-point FN-DSA and special vs general purpose" (August 2026) discusses test
 vectors (CAVP) generated from a fixed-point implementation.
 
+## Results at 2^64 signing attempts (Falcon-1024 and Falcon-512)
+
+Names are relative to `FalconPrecision`; the modules are `FalconPrecision/Q64/*.lean` and
+`FalconPrecision/Exec/Check64*.lean`, the tests `test/Q64*Axioms.lean`. H below is Hwang, ePrint 2026/2902
+([Related work](#related-work)); the proof follows its Def 4.12 and Lemmas 4.13 and 4.14 for the signer of this
+repository (scale-first target, plain centre, stored tree against true tree).
+
+`Q64.Q64Target1024 λ″ c_S η₁ check64`: for every set of auxiliary oracles with countable, inhabited answer types,
+every lawful monad with evaluation semantics, every `C` in scope (`Q64.Scope1024`: `AdmN 10 C`, no range checks, `1/q`
+at 77 bits, SamplerZ with shift rejection, `xn = 32`), every `δq`, every `K ≤ 2⁶⁴`, every `T ≥ 1`, worlds meeting
+0.6.0's ideal-world hypotheses (`Q64.IdealWorlds`: `D_{σ,t}`, `D_{σ̄,t}`, `D_{σ̄,t̄}` worlds, an ideal sampler,
+uniform bits `ub`), every experiment `oe` on keys `Q64.Key64` (raw keys passing `check1024 C.x C.xn δq` with stored
+leaves in `falcon1024S`'s range, i.e. `SampKey1024`, and passing `check64 C.x C.xn`) that makes at most `K` signing
+attempts along every execution (restarts counted), and every measurable event `s` (of a countable output type with
+measurable singletons): `c_S·T·2^−(λ″−2) + c_S·K·η₁ < Pr_exec[s] ⇒ T·2^−λ″ < Pr_Y[s]`. `Pr_exec` is the executable
+signer's world of 0.6.0 (`signX` on the stored tree) running `samplerZ falcon1024S C.samp ub`, `Pr_Y` exact Falcon
+signing (Y of [Hop B at Falcon-1024](#hop-b-at-falcon-1024-tree-depth-10): ffSampling on the true tree at the exact
+centre, SamplerZ answered by `D_{σ,t}`); `c_S` is per base table (`C.samp.base`). `Q64.Q64Final1024` is
+`Q64.Meaningful1024 ∧ Q64Target1024`: `254 ≤ λ″ ≤ 512`, `c_S` at most `2^(1/4)` (79-bit table) and `2` (72-bit table),
+and `c_S·2⁶⁴·η₁ ≤ 2^−(λ″+16)`. `Q64.Q64Target512`, `Q64.Q64Final512` are the same with 0.6.0's Falcon-512 objects
+(`Q64.Scope512` with `Adm C`, `SampKey`, `check`, `falcon512S`, `Q64.Key64_512`) and `126 ≤ λ″`.
+
+| Lean | Statement |
+|---|---|
+| `Q64.q64Final1024` | `Q64Final1024 256 cS1024 η₁1024 (check64 Θ1024)`: `λ″ = 256`, `η₁ = 2⁻³⁴⁰`, `c_S = 2^(3/16)` (79-bit table) and `2^(9/16)` (72-bit table), `Θ1024`: `D = 2⁻⁶⁰`, `s = 2⁻⁵⁷`, `r̄ = 2⁻³⁰`, `M = 2⁻¹¹⁰`, `B = 2⁻⁷⁷` |
+| `Q64.q64Final512` | `Q64Final512 128 cS1024 η₁512 (check64_512 Θ1024)`: `λ″ = 128`, `η₁ = 2⁻²¹²`, the same `c_S` and `Θ1024` |
+| `Q64.worlds1024`, `Q64.worlds512` | the ideal worlds of the targets (`IdealWorlds falcon1024S`, resp. `falcon512S`) exist together in one monad (`OracleComp (wspecU aux)`) |
+| `q64Final1024_generic` (test/Q64GAxioms.lean), `q64Final512_generic` (test/Q64F5Axioms.lean) | the two theorems as instances of the size-generic statement `Q64.Q64FinalG` (`Q64.TargetG`) at `L = 9` and `L = 8`, at universe `0` (`Q64FinalG.{0}`) |
+| `Q64.q64FromHyps`, `Q64.q64FromHyps512` | for every value of every parameter: the call embedding's specification, `HS`, `HLin`, `HTail`, `HCheck`, `HBudget` and `Meaningful` give `Q64Final1024`, resp. `Q64Final512` |
+| `Exec.check64`, `Exec.check64G`, `Exec.check64_512`, `Exec.check64_eqG`, `Exec.check64Fast_eq`, `Exec.check64Fast512_eq` | the extended per-key check: on the ball key expansion of 0.6.0's check, it decides `r ≤ D·lb` for every stored leaf ball, `γ*↑·S↑ ≤ s²` and `γ*↑·S↑ ≤ M` (the µ bound), `σmax²·R↑ < r̄²` and `(1 + s)²·R↑ ≤ B` (the remainder bound), each sum exact or rounded up; `check64G` at every size, `check64` and `check64_512` its instances; the array versions are equal to them |
+| `Q64.check64_sound`, `Q64.check64_sound512`, `Q64.check64_soundG` | every key accepted by `check64 Θ` (resp. `check64_512 Θ`) meets `HCheck` at `Θ`'s `D`, `M`, `B`: stored leaves in SamplerZ's range, `max |σ̄ᵢ/σᵢ − 1| ≤ D`, `µ_key ≤ M` and, for every hash with `|cᵢ| < q` and every full history in the `41.5` box, `Σᵢ (r(I + K))ᵢ²/σ̄ᵢ² ≤ B` |
+| `Q64.hlin`, `Q64.hlin512`, `Q64.hlinG` | H's Lemma 4.13 for this signer: along every history, the centre differences are `Δ = eK + r(I + K)` with `K` strictly lower triangular, and the leaves are independent of the samples |
+| `Q64.tail414`, `Q64.tail414_512`, `Q64.tail414G` | H's Lemma 4.14 for this signer, with the box exits: from the call embedding's specification, `HLin`, `HCheck`, the smoothing bound on the leaf range, the `W_tail` inequality and `η_W + N·boxTail ≤ η₁`, one attempt under the ideal sampler stops (box exit or `W > W_tail`) with probability at most `η₁` (`HTail`) |
+| `Q64.hs1024`, `Q64.hs512` | per SamplerZ call with shift rejection, every `σ̄` in range and every `t̄`, on uniform bits: `R_{a_S}(samplerZ ‖ D_{σ̄,t̄}) ≤ exp ε_S`, `a_S = 8192`, `ε_S = 1800/2⁹⁰` (79-bit table) and `a_S = 1280`, `ε_S = 6500/2⁹⁰` (72-bit table) |
+| `Q64.r0`, `Q64.r1`, `Q64.r2a`, `Q64.r2b`, `Q64.q64Assembly`; `Q64.r0_512`, `Q64.r1_512`, `Q64.r2a512`, `Q64.r2b512`, `Q64.q64Assembly512` | the hops: SamplerZ against an ideal sampler at `2⁷⁵` (resp. `2⁷⁴`) calls (`H0`), the ideal sampler against the guarded world within `K·η₁` (`H1`), the centre hop under the guard (`H2a`) and the σ hop (`H2b`); their assembly into the target |
+| `Q64.embedE_spec`, `Q64.embedE512_spec`, `Q64.embedE_specG` | the call embedding (one attempt on the stored and the true tree, each SamplerZ call carrying both leaves and both centres) is the executable attempt under the fixed-point world and exact signing on the true tree under the exact world, with at most `2048` (resp. `1024`) calls per attempt |
+
+By `#eval` ([LIMITS.md](LIMITS.md#eval-evidence), E35, E36): `check64Fast` at `Θ1024`, ties to even, `y/x`, plain
+root, `xn = 32`, is `true` for all 100 keys of the round-3 `falcon1024-KAT.rsp`; with E23 (`check1024` at
+`δ127q_1024`, the same choices), 77 of them are `Key64`s there. `check64Fast512` at `Θ1024` and the same choices is
+`true` for all 100 keys of `falcon512-KAT.rsp`; with E3 (`check` at `δ127q`), 92 of them are `Key64_512`s there.
+
+`test/Q64*Axioms.lean` check with `#guard_msgs` that each theorem of this section depends only on `propext`,
+`Classical.choice` and `Quot.sound`.
+
+What these theorems do not prove (besides what 0.6.0's executable track does not prove,
+[LIMITS.md](LIMITS.md#the-264-results-falcon-1024-and-falcon-512)):
+
+- That any key passes `check64`, `check64_512`, `check1024` or `check`: the KAT runs are evidence. `Meaningful` does
+  not exclude a check that accepts no key.
+- `AdmN 10 C` (resp. `Adm C`) for a concrete `C`: by `#eval` only (E24, E7), as in 0.6.0. The scope fixes no range
+  checks, unbounded words, the scale-first target, `1/q` at 77 bits, `xn = 32` and SamplerZ with shift rejection; the
+  spec's SamplerZ with saturated shifts is not covered.
+- `K` counts signing attempts (signing-oracle calls, restarts included), not signatures; the restart loop and the
+  whole signer `signMsgX` are not the signing oracle. The statements are empty for success below `c_S·K·η₁`
+  (at most `2^(9/16)·2⁶⁴·2⁻³⁴⁰`, resp. `2^(9/16)·2⁶⁴·2⁻²¹²`).
+- No UF-CMA game is defined and no cost model ties `T` to the experiment, as in the earlier releases.
+- The PRNG (`ub` is ideal), SamplerZ's internal arithmetic (exact in `ℚ`), the loop cap (`fuel = 128`), NIST's
+  79-bit table (`tab79` is ours), key generation and NTRUSolve, the range of the true leaves, binary64 signers,
+  multiply-first, the split path, half-spectrum storage and side channels are not modelled, as in 0.6.0.
+
 ## Related work
 
 - Tian, Dong, Zhang, Wang, "Formal Verification Techniques for Implementing Post-quantum Cryptography Falcon"
@@ -563,8 +646,8 @@ vectors (CAVP) generated from a fixed-point implementation.
 
 ## Assumptions and limits
 
-This section covers releases 0.2.0-0.4.0 and the S8 results at Falcon-1024; the limits of the executable track are
-in [LIMITS.md](LIMITS.md).
+This section covers releases 0.2.0-0.4.0 and the S8 results at Falcon-1024; the limits of the executable track and
+of the 0.7.0 results are in [LIMITS.md](LIMITS.md).
 
 - The sampler is perfect: SamplerZ returns exact discrete Gaussians, as assumed by the paper's theorems.
 - Everything other than SamplerZ's parameters is assumed identical in the three worlds: signature assembly, norm
@@ -669,7 +752,8 @@ in [LIMITS.md](LIMITS.md).
 - Not proved: that key expansion gives `Close δ` (at `p = 127` or `p = 63`) for any key (the executable track's
   check implies it per key; no key is proved to pass the check); NTRUSolve (nothing ties `g, G` to `f, F`;
   `fG − gF = q` is not assumed); the range `[1.2778, 1.825]` of the true leaves (paper §4.1, from `αGPV ≤ 1.17`);
-  any query bound above `2³⁹`; and what S8 does not prove.
+  any query bound above `2³⁹` for these theorems (for the executable signer in `Q64.Scope512` on `Q64.Key64_512`
+  keys, `Q64.q64Final512` covers `K ≤ 2⁶⁴` signing attempts); and what S8 does not prove.
 - Falcon-1024 (`falcon1024_hopB`, `falcon1024_fixed_vs_true(43, 127)`, `falcon1024_hopB259`,
   `falcon1024_fixed_vs_true256(_43, _127)`): the same assumptions on every key (`KeyBP.Good σ1024 δ`). `δ43_1024` and
   `δ127_1024` are candidate tree errors. Hop B formalises no key expansion; the executable track's key expansion at
@@ -695,10 +779,14 @@ in [LIMITS.md](LIMITS.md).
   `Exec.sampKey1024Equiv`). Theorem 2 enters at `λ = 128` (hop A) and `λ = 131` (hop B) with the Falcon-512
   certificates, and at `λ = 256` (hop A) and `λ = 259` (hop B) with `certs256`, `certs259`; query bounds above `2²⁹`
   (composed), `2³⁸` (hop B at `λ = 131`) or `2⁵³` (hop B at `λ = 259`, budget `K·s2B1024 41.5 δ ≤ 2⁻¹⁰` a hypothesis)
-  are not covered.
+  are not covered by these theorems (for the executable signer in `Q64.Scope1024` on `Q64.Key64` keys,
+  `Q64.q64Final1024` covers `K ≤ 2⁶⁴` signing attempts).
 
-Open: a proof, for some key, that key expansion gives `Close δ`; NTRUSolve; the range of the true leaves; query bounds
-above `2³⁹`; the multiply-first order; the split path; at Falcon-1024, query bounds above `2²⁹`.
+Open: a proof, for some key, that key expansion gives `Close δ`; NTRUSolve; the range of the true leaves; the
+multiply-first order; the split path; query bounds above `2³⁹` (Falcon-512) and `2²⁹` (Falcon-1024) for the
+theorems of this section. The 0.7.0 results are about the executable signer in `Q64.Scope1024` / `Q64.Scope512` on
+`Q64.Key64` / `Q64.Key64_512` keys, at `K ≤ 2⁶⁴` signing attempts
+([above](#results-at-264-signing-attempts-falcon-1024-and-falcon-512)).
 
 ## Building
 
@@ -708,7 +796,7 @@ Requires [elan](https://github.com/leanprover/elan). The toolchain and the VCVio
 ```sh
 lake exe cache get   # optional: download Mathlib's build cache
 lake build           # every module, including S7, S8 and hop B (FalconPrecision/Errors, by glob)
-lake build Axioms    # guarded #print axioms (test/Axioms.lean, test/S7Axioms.lean, test/ErrorsFalcon1024.lean and the executable-track tests), the 0.5.0 compatibility tests (test/Compat050*.lean), the executable-track tests (every test/Exec*.lean except test/ExecEquivEval.lean, test/ExecEquivEval1024.lean and test/ExecEquivEval1024Sig.lean) and the end-to-end example
+lake build Axioms    # guarded #print axioms (test/Axioms.lean, test/S7Axioms.lean, test/ErrorsFalcon1024.lean, the executable-track tests and test/Q64*Axioms.lean), the 0.5.0 compatibility tests (test/Compat050*.lean), the executable-track tests (every test/Exec*.lean except test/ExecEquivEval.lean, test/ExecEquivEval1024.lean and test/ExecEquivEval1024Sig.lean) and the end-to-end example
 ```
 
 For release 0.5.0, both commands were run on x86_64 and on aarch64 (Linux, Lean `v4.35.0`, every dependency at its
@@ -724,6 +812,14 @@ For release 0.6.0, both commands were run on x86_64 and on aarch64 under the sam
 E33) was then re-run as described in [evidence/README.md](evidence/README.md): each output equals the recorded one (run
 times excepted; the E8, E12, E20, E21 and E28 runs print nothing), and the vector files have the sha256 in
 `SHA256SUMS`.
+
+For release 0.7.0, both commands were run on x86_64 and on aarch64 under the same conditions; every guarded
+`#print axioms` reports only `propext`, `Classical.choice` and `Quot.sound`. On both, every `#eval` fact of
+[LIMITS.md](LIMITS.md) that `lake build Axioms` does not check (E1, E2, E3, E8, E12, E17, E20, E21, E23, E25, E26, E28,
+E33, E35, E36) was then re-run as described in [evidence/README.md](evidence/README.md): each output equals the
+recorded one (run times excepted; the E8, E12, E20, E21 and E28 runs print nothing), and the vector files have the
+sha256 in `SHA256SUMS` (on aarch64 from a tree that differs from the release only in the module docstring of
+`FalconPrecision/Q64/Target.lean` and in text files).
 
 ## Development
 
@@ -742,19 +838,31 @@ earlier module; `test/S7Axioms.lean` guards the four hop B theorems. 0.5.0 adds 
 `Exec.SampKeyCheck`, `Exec.SignEquiv1024`, `Exec.SignWitness1024`, `Exec.WitnessData1024` and `Exec.RefVec1024`, and
 the tests `test/ErrorsFalcon1024.lean`, `test/ExecFalcon1024.lean`, `test/ExecSampler1024.lean`,
 `test/ExecSampKeyCheck.lean`, `test/ExecEquiv1024.lean`, `test/Compat050.lean`, `test/Compat050Exec.lean`,
-`test/Compat050Defs.lean` (`Axioms` roots) and `test/ExecEquivEval1024.lean`, `test/ExecEquivEval1024Sig.lean`.
-It adds the evidence folders `key-check-1024-d43/`, `key-check-1024-d127/`, `range-1024/`, `sampler-1024/` and
-`vectors-1024/`, and `scripts/gen_evidence_runs.py` also writes the runs from `falcon1024-KAT.rsp` and the
-Falcon-1024 SamplerZ trace. Earlier modules are generalised in the size: some 0.5.0 definitions and theorems gained
-size or threshold parameters, and every 0.5.0 theorem statement still elaborates and is proved as stated (checked
-before release by 1133 examples generated from the 0.5.0 sources). Declarations moved from `Exec.SamplerClose` to
-`Exec.SamplerCloseP` and from `Exec.SignRange` to `Exec.SignRangeN`, which the old modules import publicly;
-`FTree.Real` and `KeyB.gram00`, `KeyB.gram10`, `KeyB.gram11` are now `FTreeP.Real` and `KeyBP.gram00`,
-`KeyBP.gram10`, `KeyBP.gram11` (dot notation such as `T.Real`, `k.gram00` is unchanged); `FTree`, `Key`, `KeyB`,
-`KeyB.Good`, `UsesG` and `Swap` are abbreviations of the size-generic `FTreeP`, `KeyP`, `KeyBP`, `KeyBP.Good`,
-`UsesGP`, `SwapP`, whose constructors keep their 0.5.0 names; their projections and recursors are named after the
-generic type (`KeyP.f`, `KeyBP.toKey`, `FTreeP.rec`), and generalised declarations take new implicit arguments, which
-matters only for `@` applications.
+`test/Compat050Defs.lean` (`Axioms` roots) and `test/ExecEquivEval1024.lean`, `test/ExecEquivEval1024Sig.lean`. It adds
+the evidence folders `key-check-1024-d43/`, `key-check-1024-d127/`, `range-1024/`, `sampler-1024/` and `vectors-1024/`,
+and `scripts/gen_evidence_runs.py` also writes the runs from `falcon1024-KAT.rsp` and the Falcon-1024 SamplerZ trace.
+Earlier modules are generalised in the size: some 0.5.0 definitions and theorems gained size or threshold parameters,
+and every 0.5.0 theorem statement still elaborates and is proved as stated (checked before release by 1133 examples
+generated from the 0.5.0 sources). Declarations moved from `Exec.SamplerClose` to `Exec.SamplerCloseP` and from
+`Exec.SignRange` to `Exec.SignRangeN`, which the old modules import publicly; `FTree.Real` and `KeyB.gram00`,
+`KeyB.gram10`, `KeyB.gram11` are now `FTreeP.Real` and `KeyBP.gram00`, `KeyBP.gram10`, `KeyBP.gram11` (dot notation such
+as `T.Real`, `k.gram00` is unchanged); `FTree`, `Key`, `KeyB`, `KeyB.Good`, `UsesG` and `Swap` are abbreviations of the
+size-generic `FTreeP`, `KeyP`, `KeyBP`, `KeyBP.Good`, `UsesGP`, `SwapP`, whose constructors keep their 0.5.0 names;
+their projections and recursors are named after the generic type (`KeyP.f`, `KeyBP.toKey`, `FTreeP.rec`), and
+generalised declarations take new implicit arguments, which matters only for `@` applications. 0.7.0 adds the modules
+`Q64.ApproxExp48`, `Q64.Assembly`, `Q64.BBound`, `Q64.BDepth`, `Q64.BKey`, `Q64.BRun`, `Q64.Calls`, `Q64.Check64Sound`,
+`Q64.Check64Sound512`, `Q64.Embed`, `Q64.Embed512`, `Q64.Final1024`, `Q64.Final512`, `Q64.Lin`, `Q64.Mixture`, `Q64.Mu`,
+`Q64.MuCheck`, `Q64.OutOfRange`, `Q64.PerCall`, `Q64.R0`, `Q64.R0_512`, `Q64.Reductions`, `Q64.Runs`, `Q64.SamplerHS`,
+`Q64.SamplerHS512`, `Q64.SamplerTab`, `Q64.SamplerTail`, `Q64.Stopped`, `Q64.Tail`, `Q64.Tail512`, `Q64.Target`,
+`Q64.Target512`, `Q64.TargetG`, `Q64.Weights` (`FalconPrecision/Q64/`), `Exec.Check64` and `Exec.Check64G`, and the
+tests `test/Q64Axioms.lean`, `test/Q64BAxioms.lean`, `test/Q64CAxioms.lean`, `test/Q64EAxioms.lean`,
+`test/Q64FAxioms.lean`, `test/Q64F5Axioms.lean`, `test/Q64GAxioms.lean`, `test/Q64HAxioms.lean`, `test/Q64KAxioms.lean`,
+`test/Q64SAxioms.lean`, `test/Q64TAxioms.lean` (`Axioms` roots). It adds the evidence folders `key-check64-1024/` and
+`key-check64-512/`, and `scripts/gen_evidence_runs.py` also writes their runs from `falcon1024-KAT.rsp` and
+`falcon512-KAT.rsp`. In earlier modules it adds `Errors.GaussTail.tail_le_falcon` (`kappa_falcon` is proved from it) and
+changes two docstrings (`Errors.Falcon1024HopB`, `Exec.SamplerHop1024`); every 0.5.0 and 0.6.0 theorem statement still
+elaborates and is proved as stated (checked before release by examples generated from the 0.5.0 sources and from the
+0.6.0 sources).
 
 ## Acknowledgements
 

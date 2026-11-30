@@ -4,11 +4,11 @@ The `#eval` facts E4-E7, E9-E11, E13-E16, E18, E19, E22, E24, E27, E29-E32 and E
 [LIMITS.md](../LIMITS.md#eval-evidence) and entry 0 of E8 are checked by `#guard_msgs` in `test/Exec*.lean`
 (`lake build Axioms`), E12 by `lake env lean test/ExecEquivEval.lean`, E28 by
 `lake env lean test/ExecEquivEval1024.lean` and `lake env lean test/ExecEquivEval1024Sig.lean`. This directory holds
-what the other facts need: E1, E2, E3, E8 (entries 0-99), E17, E20, E21, E23, E25, E26 and E33.
+what the other facts need: E1, E2, E3, E8 (entries 0-99), E17, E20, E21, E23, E25, E26, E33, E35 and E36.
 
 ## The KAT file
 
-The run files of E1, E2, E3, E8 and E17 are generated from the Falcon-512 known-answer-test file
+The run files of E1, E2, E3, E8, E17 and E36 are generated from the Falcon-512 known-answer-test file
 `falcon512-KAT.rsp` of the Falcon round-3 submission package (specification v1.2). It is not in this repository. It
 is contained in either archive:
 
@@ -21,7 +21,7 @@ is contained in either archive:
 `dd75c946fdedef4ec46a2bee7e10c65c9126f1a839b9ced6921fd45f7354b5cd` in both archives (`unzip -l <archive>` lists its
 path inside the archive).
 
-The run files of E20, E21, E23, E25 and E33 are generated from the Falcon-1024 known-answer-test file
+The run files of E20, E21, E23, E25, E33 and E35 are generated from the Falcon-1024 known-answer-test file
 `falcon1024-KAT.rsp` of the same archives (not in this repository either; it is next to `falcon512-KAT.rsp` in each
 archive, `unzip -l` lists its path). `falcon1024-KAT.rsp` (1757286 bytes, 100 entries) has sha256
 `036a0bf5260573cec44977284dfef756cd1143db9961b981bd1fb55828acb20d` in both archives.
@@ -42,8 +42,8 @@ python3 scripts/gen_evidence_runs.py <path>/falcon512-KAT.rsp runs   # checks th
 lake env lean runs/key-check-d45/halfEven-0-a.lean > runs/new.txt
 python3 scripts/check_output.py evidence/key-check-d45/halfEven-0-a.out runs/new.txt
 python3 scripts/gen_evidence_runs.py <path>/falcon1024-KAT.rsp runs  # checks the sha256, adds runs/kat1024-entries/,
-                                                                     # runs/key-check-1024-*/, runs/range-1024/ and
-                                                                     # runs/vectors-1024/
+                                                                     # runs/key-check-1024-*/, runs/range-1024/,
+                                                                     # runs/vectors-1024/ and runs/key-check64-1024/
 lake env lean runs/kat1024-entries/KatS0.lean                         # prints nothing
 python3 scripts/gen_evidence_runs.py <path>/test-vector-sampler-falcon1024.txt runs  # checks the sha256,
                                                                                     # adds runs/sampler-1024/
@@ -77,6 +77,8 @@ lines.
 | E25 | `range-1024/{scaleFirst,multiplyFirst}-<j>.lean` (`j = 0 … 9`: keys `10j … 10j + 9`) | `range-1024/*.out` |
 | E26 | `sampler-1024/calls-<j>.lean` (`j = 0 … 15`: calls `128j … 128j + 127`) | `sampler-1024/*.out` |
 | E33 | `vectors-1024/d43/{e0,e2,e11}.lean`, `vectors-1024/d127/{e0,e2,e11}.lean` | `vectors-1024/d43/*.out`, `vectors-1024/d127/*.out`; the JSON files and `SHA256SUMS` |
+| E35 | `key-check64-1024/run-<j>.lean` (`j = 0 … 9`: keys `10j … 10j + 9`) | `key-check64-1024/*.out` |
+| E36 | `key-check64-512/run-<j>.lean` (`j = 0 … 3`: keys `25j … 25j + 24`) | `key-check64-512/*.out` |
 
 The vector runs print the JSON file as lines `@@VEC <name> <text>`; to rebuild it:
 
@@ -100,7 +102,9 @@ contain; the recorded `δ45q` vector runs had a second `#eval` (`checkFast` at t
 line of the output also reports), which is not in the script and whose output line is not in `vectors/d45/*.out`.
 The KAT data in each run file is byte for byte that of the recorded run.
 
-The recorded runs were on x86_64. Every run of the facts in the table above (E1-E3, E8, E17, E20, E21, E23, E25, E26,
-E33), and of E12 and E28, was repeated on x86_64 and on aarch64 from the Lean sources, scripts and recorded outputs of
-release 0.6.0; see the last paragraph
-of [`#eval` evidence](../LIMITS.md#eval-evidence) in LIMITS.md.
+The recorded runs were on x86_64. Every run of E1-E3, E8, E17, E20, E21, E23, E25, E26 and E33, and of E12 and E28,
+was repeated on x86_64 and on aarch64 from the Lean sources, scripts and recorded outputs of release 0.6.0; those of
+E35 and E36 were recorded on x86_64. Every run of E1-E3, E8, E17, E20, E21, E23, E25, E26, E33, E35 and E36, and of
+E12 and E28, was repeated on x86_64 and on aarch64 from the Lean sources, scripts and recorded outputs of release 0.7.0
+(on aarch64 from a tree that differs from them only in the module docstring of `FalconPrecision/Q64/Target.lean`). See
+the last paragraph of [`#eval` evidence](../LIMITS.md#eval-evidence) in LIMITS.md.

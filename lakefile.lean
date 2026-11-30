@@ -23,4 +23,6 @@ lean_lib Axioms where
   roots := #[`Axioms, `EndToEnd, `S7Axioms, `ExecFixedPoint, `ExecFixedPointAxioms, `ExecKeyCheck,
     `ExecSign, `ExecCheckFast, `ExecRound3, `ExecInstance45, `ExecSampler, `ExecEquiv,
     `ExecCodec, `ExecFalcon1024, `ExecRefVec, `Compat050, `Compat050Exec, `Compat050Defs,
-    `ErrorsFalcon1024, `ExecSampler1024, `ExecSampKeyCheck, `ExecEquiv1024]
+    `ErrorsFalcon1024, `ExecSampler1024, `ExecSampKeyCheck, `ExecEquiv1024, `Q64Axioms,
+    `Q64BAxioms, `Q64SAxioms, `Q64FAxioms, `Q64GAxioms, `Q64HAxioms, `Q64CAxioms,
+    `Q64EAxioms, `Q64KAxioms, `Q64TAxioms, `Q64F5Axioms]

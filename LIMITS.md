@@ -1,9 +1,10 @@
 # Limits of the executable track (Falcon-512 and Falcon-1024)
 
 What the executable track ([README](README.md#executable-track-falcon-512-and-falcon-1024),
-`FalconPrecision/Exec/*.lean`, `test/Exec*.lean`) does not prove, and every fact in it that is established by `#eval`.
-The limits of releases 0.2.0-0.4.0 (S7, S8, hop B) are in the README under Assumptions and limits; every theorem of
-the track that builds on S8 or hop B inherits them.
+`FalconPrecision/Exec/*.lean`, `test/Exec*.lean`) and the 0.7.0 results at `2⁶⁴` signing attempts
+([below](#the-264-results-falcon-1024-and-falcon-512), `FalconPrecision/Q64/*.lean`) do not prove, and every fact in
+them that is established by `#eval`. The limits of releases 0.2.0-0.4.0 (S7, S8, hop B) are in the README under
+Assumptions and limits; every theorem of the track that builds on S8 or hop B inherits them.
 
 ## Common to every part
 
@@ -17,8 +18,9 @@ the track that builds on S8 or hop B inherits them.
   (`falcon1024_exec_sampler_vs_true(256)`, `falcon1024_exec_word_sampler_vs_true(256)`, and their `_checked` versions on
   checked keys, `sampKey1024Equiv`, [below](#samplerz)), and the design-space equivalences and witnesses
   (`Exec.SignEquiv1024`, `Exec.SignWitness1024`, [below](#design-space-pairs)), and the reference vectors
-  (`refVec_sound1024`, `refVec_word1024`, `refVec_exact1024`, `signX_log1024`, [below](#reference-vectors)). Falcon-1024
-  is not covered otherwise.
+  (`refVec_sound1024`, `refVec_word1024`, `refVec_exact1024`, `signX_log1024`, [below](#reference-vectors)), and the
+  `2⁶⁴` results, which are stated at both sizes ([below](#the-264-results-falcon-1024-and-falcon-512)). Falcon-1024 is
+  not covered otherwise.
 - The reference is Falcon round 3 (specification v1.2) and its KAT file `falcon512-KAT.rsp` (sha256
   `dd75c946fdedef4ec46a2bee7e10c65c9126f1a839b9ced6921fd45f7354b5cd`; not in this repository,
   [evidence/README.md](evidence/README.md) says where to download it; the files that contain values from it are listed
@@ -52,8 +54,8 @@ the track that builds on S8 or hop B inherits them.
   tree, the modules it evaluates changed since only in docstrings, proofs, removed or added lemmas, definitions the
   evaluation does not use, or definitions generalised in the size whose 0.5.0 bodies are proved equal to them at their
   defaults (`test/Compat050Defs.lean`); the printer of E17 (`vecJson`, `scopeJson`) now delegates to `vecJsonN`,
-  `scopeJsonN`. Every run was repeated on the Lean sources, scripts and recorded outputs of release 0.6.0 (last
-  paragraph of [`#eval` evidence](#eval-evidence)).
+  `scopeJsonN`. Every run was repeated on the Lean sources, scripts and recorded outputs of release 0.7.0, and every run
+  of E1-E34 also on those of release 0.6.0 (last paragraph of [`#eval` evidence](#eval-evidence)).
 
 ## Arithmetic
 
@@ -91,6 +93,9 @@ the track that builds on S8 or hop B inherits them.
   `xn = 0`, on keys 0, 2 and 11 (E33). The checked theorems keep the other hypotheses of
   `Errors.HopB.falcon1024_fixed_vs_true` and `falcon1024_fixed_vs_true256` (`K ≤ 2²⁹`, `K·s2B1024 41.5 δ ≤ 2⁻⁹` resp.
   `2⁻¹⁰`, proved at `δ43q_1024` and `δ127q_1024`).
+- The query bounds `K ≤ 2³⁹` (Falcon-512) and `K ≤ 2²⁹` (Falcon-1024) above are those of these theorems; the `2⁶⁴`
+  results take keys passing `check` (resp. `check1024`) and the extended check `check64_512` (resp. `check64`) and
+  cover `K ≤ 2⁶⁴` signing attempts ([below](#the-264-results-falcon-1024-and-falcon-512)).
 
 ## Signer
 
@@ -163,12 +168,15 @@ the track that builds on S8 or hop B inherits them.
 - At Falcon-1024 the signer side is `SampKey1024`, `execZ1024`, `exec_factor1024`, `pathSum_execZ1024` (`2048`
   SamplerZ calls per attempt), the step `exec_sampler_step1024`, and the composed
   `falcon1024_exec_sampler_vs_true(43, 127)`, `falcon1024_exec_sampler_vs_true256(_43, _127)`, and the word versions
-  `falcon1024_exec_word_sampler_vs_true(256)` (`27 ≤ i ≤ 64`), all at `K ≤ 2²⁹` signing queries (`2048K ≤ 2⁴⁰` calls;
-  Falcon's bound `2⁶⁴` is not covered; ePrint 2026/2902 reports bounds over `2⁶⁴` signatures under its own
-  hypotheses, see the README's Related work); the loss factor is `2^(1/64)` at both levels (`thresh_samplerE`: every
-  `θ ≥ 2⁻ᵉ`, `e < 256`, `N ≤ 2⁴⁶·(256 − e)` calls). Their other hypotheses and what they do not prove are those of
-  `falcon1024_exec_vs_true(256)` (`AdmN 10 C` by `#eval` only, E24) and of the Falcon-512 composed theorem (ideal PRNG
-  `ub`, `fuel = 128`, SamplerZ arithmetic exact in `ℚ`, `tab79` ours).
+  `falcon1024_exec_word_sampler_vs_true(256)` (`27 ≤ i ≤ 64`), all at `K ≤ 2²⁹` signing attempts (`2048K ≤ 2⁴⁰` calls;
+  Falcon's bound `2⁶⁴` is not covered by these theorems; the `2⁶⁴` results cover `K ≤ 2⁶⁴` signing attempts (restarts
+  counted, so at most as many signatures) in `Q64.Scope1024` / `Q64.Scope512` on `Q64.Key64` / `Q64.Key64_512` keys with
+  the per-call bounds `Q64.hs1024`, `Q64.hs512` in place of `εZ`, [below](#the-264-results-falcon-1024-and-falcon-512);
+  ePrint 2026/2902 reports bounds over `2⁶⁴` signatures under its own hypotheses, see the README's Related work); the
+  loss factor is `2^(1/64)` at both levels (`thresh_samplerE`: every `θ ≥ 2⁻ᵉ`, `e < 256`, `N ≤ 2⁴⁶·(256 − e)` calls).
+  Their other hypotheses and what they do not prove are those of `falcon1024_exec_vs_true(256)` (`AdmN 10 C` by `#eval`
+  only, E24) and of the Falcon-512 composed theorem (ideal PRNG `ub`, `fuel = 128`, SamplerZ arithmetic exact in `ℚ`,
+  `tab79` ours).
 
 ## Design-space pairs
 
@@ -243,14 +251,44 @@ the track that builds on S8 or hop B inherits them.
 - The vector files are in `evidence/vectors/` (`d45/`, `d127/`) and `evidence/vectors-1024/` (`d43/`, `d127/`), each
   with `SHA256SUMS` (the Falcon-1024 files write `σ1024q` as `sigma1024q`, to stay ASCII).
 
+## The 2^64 results (Falcon-1024 and Falcon-512)
+
+`Q64.q64Final1024`, `Q64.q64Final512`, `Q64.worlds1024`, `Q64.worlds512` and the theorems of the `Q64` modules
+([README](README.md#results-at-264-signing-attempts-falcon-1024-and-falcon-512)). They state the executable signer
+with the executable SamplerZ against exact Falcon and inherit the limits above for the signer, SamplerZ and key
+expansion, with these additions:
+
+- Keys: `Key64` (resp. `Key64_512`) are keys passing `check1024` (resp. `check`) at `δq`, with stored leaves in
+  SamplerZ's range, and the extended check `check64 Θ1024` (resp. `check64_512 Θ1024`). That any key passes them is
+  not proved: the key counts (E35, E36, with E23, E3) are `#eval` results on the 100 round-3 KAT keys of each size, at
+  ties to even, `y/x`, plain root and `xn = 32`; the extended checks were evaluated at that point only. `Meaningful`
+  does not exclude a check that accepts no key.
+- Scope: no Lean term `Scope1024 C` or `Scope512 C` (`ScopeG 9 C`, `ScopeG 8 C`) is given for a concrete `C`: their
+  field `AdmN 10 C`, resp. `Adm C` (which gives `AdmN 9 C`, `Adm.toN`), holds by `#eval` only (E24, E7), as for the
+  theorems of 0.6.0; the other fields fix no range checks, `1/q` at 77 bits, SamplerZ with shift rejection and
+  `xn = 32`. With saturated shifts (the spec's own SamplerZ) nothing is stated.
+- SamplerZ: per call `R_{a_S}(samplerZ ‖ D_{σ̄,t̄}) ≤ exp ε_S` (`Q64.hs1024`, `Q64.hs512`; `a_S = 8192`,
+  `ε_S = 1800/2⁹⁰` for `tab79`, `a_S = 1280`, `ε_S = 6500/2⁹⁰` for the 72-bit table), with the loop cap
+  `fuel = 128` included; the PRNG, SamplerZ's arithmetic exact in `ℚ` and `tab79` as above. The spec's statement
+  `R_513(χ ‖ D_{ℤ+,σmax}) ≤ 1 + 2⁻⁷⁸` is not used.
+- `K ≤ 2⁶⁴` counts signing attempts (signing-oracle calls, restarts included) along every execution; as above, only
+  the attempt `signX` is the signing oracle, not the whole signer `signMsgX`. The statements are empty for success
+  below `c_S·K·η₁` (at most `2^(9/16)·2⁶⁴·2⁻³⁴⁰` at Falcon-1024, `2^(9/16)·2⁶⁴·2⁻²¹²` at Falcon-512).
+- The ideal-world hypotheses (`Q64.IdealWorlds`) are those of 0.6.0's composed theorems; `worlds1024`, `worlds512`
+  show that they hold together in one monad. The stop rule (budget `W_tail`, box `41.5`), the guarded world `implG`
+  and the call embedding `embedE` are proof devices, not signers.
+- `check64_sound` and `check64_sound512` hold at every `Θ`; the final theorems are stated at `Θ1024` only (`HBudget` at
+  its `D` and the `W_tail` inequality at its `M`, `B` are proved at these numerals, as are `Meaningful`, the smoothing
+  bound and the box condition at the final theorems' `λ″`, `c_S`, `η₁`).
+
 ## `#eval` evidence
 
 Commands are run from the repository root after `lake build`. `lake build Axioms` runs every `#guard_msgs` of the
 `Axioms` roots (among them every `test/Exec*.lean` except `test/ExecEquivEval.lean`, `test/ExecEquivEval1024.lean` and
 `test/ExecEquivEval1024Sig.lean`) and fails if one fails. The run files of E1, E2, E3, E8 (except entry 0), E17, E20,
-E21, E23, E25 and E33 contain KAT data and those of E26 data of the SamplerZ trace; they are not in this repository;
-`python3 scripts/gen_evidence_runs.py <path>/falcon512-KAT.rsp runs` writes those of E1-E17,
-`python3 scripts/gen_evidence_runs.py <path>/falcon1024-KAT.rsp runs` those of E20, E21, E23, E25 and E33 and
+E21, E23, E25, E33, E35 and E36 contain KAT data and those of E26 data of the SamplerZ trace; they are not in this
+repository; `python3 scripts/gen_evidence_runs.py <path>/falcon512-KAT.rsp runs` writes those of E1-E17 and E36,
+`python3 scripts/gen_evidence_runs.py <path>/falcon1024-KAT.rsp runs` those of E20, E21, E23, E25, E33 and E35 and
 `python3 scripts/gen_evidence_runs.py <path>/test-vector-sampler-falcon1024.txt runs` those of E26 to `runs/` from the
 file (it checks its sha256; [evidence/README.md](evidence/README.md) says where to download them);
 `python3 scripts/check_output.py <recorded .out> <new output>` compares a new output with the recorded one (run times
@@ -292,6 +330,8 @@ masked). Every other fact re-runs from this repository alone with the command gi
 | E32 | entries 0 and 2 of `falcon1024-KAT.rsp` decode at `logn = 10` and satisfy `fG − gF = q`; `wC0_1024`, `wC2_1024`, `wC70_1024` have 1024 values in `[0, q)` and equal `hashToPoint 1024` of the stored `nonce ‖ msg` | test/ExecEquiv1024.lean:16, :24 | `lake build Axioms` | `#guard_msgs` in the file |
 | E33 | Falcon-1024 reference vectors: `refVecB1024 … = some V` for entries 0, 2, 11 of `falcon1024-KAT.rsp` at `δ43q_1024` and at `δ127q_1024`; `checkFast` at the `check1024` thresholds (ties to even, `xn = 0` and `xn = 32`) at the file's `δq`: entries 0, 2 true / true at `δ43q_1024`, false / true at `δ127q_1024`, entry 11 false / false (control; at E23's points it fails only `‖FFT(f)‖∞ ≤ 256`); `magOkBP` at 32 and 64 bits per target order (entry 2 multiply-first fails 32); the JSON files | `runs/vectors-1024/d43/e0.lean`, `e2.lean`, `e11.lean`, `runs/vectors-1024/d127/e0.lean`, `e2.lean`, `e11.lean` | `lake env lean runs/vectors-1024/d43/e0.lean \| python3 scripts/split_vectors.py <dir>` (likewise for the others) | `evidence/vectors-1024/d43/e<n>.out`, `evidence/vectors-1024/d127/e<n>.out`; the JSON files and their `SHA256SUMS` in the same folders |
 | E34 | unit checks: the tables of `opsBN 10` (levels 0-9, level `L` with `2^L` balls) and the tape at depth 10 (2048 distinct answers, those of `z1` first) | test/ExecRefVec.lean:40, :46 | `lake build Axioms` | `#guard_msgs` in the file |
+| E35 | `check64Fast Θ1024 ⟨halfEven, halfEven, direct, plain⟩ 32` (`= check64`, `check64Fast_eq`) on the 100 keys of `falcon1024-KAT.rsp`: `true` for all 100; with E23 (`check1024` at `δ127q_1024`, `xn = 32`, ties to even), 77 of them are `Key64`s there | `runs/key-check64-1024/run-<j>.lean` (`j = 0 … 9`: keys `10j … 10j + 9`; code: `evidence/key-check64-1024/RunHead.lean`) | `lake env lean runs/key-check64-1024/<file>.lean` | `evidence/key-check64-1024/<file>.out` |
+| E36 | `check64Fast512 Θ1024 ⟨halfEven, halfEven, direct, plain⟩ 32` (`= check64_512`, `check64Fast512_eq`) on the 100 keys of `falcon512-KAT.rsp`: `true` for all 100; with E3 (`check` at `δ127q`, `xn = 32`, ties to even), 92 of them are `Key64_512`s there | `runs/key-check64-512/run-<j>.lean` (`j = 0 … 3`: keys `25j … 25j + 24`; code: `evidence/key-check64-512/RunHead.lean`) | `lake env lean runs/key-check64-512/<file>.lean` | `evidence/key-check64-512/<file>.out` |
 
 The runs of E1, E2, E3, E8 (the 12 slices) and E12 were recorded on earlier trees of this repository, those of E4-E7, E8
 (entry 0), E9-E11 and E13-E19 on a tree that differs from that of release 0.5.0 only in comments, docstrings and files
@@ -310,4 +350,11 @@ E1-E34 was repeated on x86_64 and on aarch64 (Linux), after `lake build` and `la
 built module of this repository, from the Lean sources, scripts and recorded outputs of release 0.6.0, with the run
 files its `scripts/gen_evidence_runs.py` writes: every `#guard_msgs` fact holds (`lake build Axioms`), every other
 output equals the recorded one (run times excepted; the runs of E8, E12, E20, E21 and E28 print nothing), and the vector
-files have the sha256 in `SHA256SUMS`.
+files have the sha256 in `SHA256SUMS`. The runs of E35 and E36 were recorded on x86_64 (Linux) with run files that
+differ from those `scripts/gen_evidence_runs.py` writes only in the docstring of `RunHead.lean`; each per-key value
+equals that of an earlier run on x86_64 (run times excepted). Every run of E1-E36 was repeated on x86_64 and on aarch64
+(Linux), after `lake build` and `lake build Axioms` with no previously built module of this repository, from the Lean
+sources, scripts and recorded outputs of release 0.7.0 (on aarch64 from a tree that differs from them only in the module
+docstring of `FalconPrecision/Q64/Target.lean`), with the run files its `scripts/gen_evidence_runs.py` writes: every
+`#guard_msgs` fact holds (`lake build Axioms`), every other output equals the recorded one (run times excepted; the runs
+of E8, E12, E20, E21 and E28 print nothing), and the vector files have the sha256 in `SHA256SUMS`.

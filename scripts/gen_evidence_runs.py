@@ -15,6 +15,8 @@ falcon512-KAT.rsp:
   key-check-d127-xn32/survey.lean                         LIMITS E3
   kat-entries/KatS0.lean ... KatS11.lean                  LIMITS E8
   vectors/d45/{e0,e70,e27}.lean, vectors/d127/{e0,e70}.lean  LIMITS E17
+  key-check64-512/run-<j>.lean                            LIMITS E36
+    (<j> = 0 ... 3: keys 25j ... 25j + 24)
 
 From falcon1024-KAT.rsp:
 
@@ -26,6 +28,8 @@ From falcon1024-KAT.rsp:
   range-1024/{scaleFirst,multiplyFirst}-<j>.lean          Falcon-1024 integer ranges (checkRangeA)
     (<j> = 0 ... 9: keys 10j ... 10j + 9)
   vectors-1024/{d43,d127}/{e0,e2,e11}.lean                LIMITS E33
+  key-check64-1024/run-<j>.lean                           LIMITS E35
+    (<j> = 0 ... 9: keys 10j ... 10j + 9)
 
 From test-vector-sampler-falcon1024.txt:
 
@@ -353,6 +357,7 @@ def htp1024_file(ents):
 
 
 KC1024 = 10   # keys per Falcon-1024 key-check run file
+KC512 = 25   # keys per Falcon-512 extended key-check run file
 
 
 def main1024(data, outdir):
@@ -386,6 +391,13 @@ def main1024(data, outdir):
     for n in VEC1024:
         write(outdir, "vectors-1024/d43/e%d.lean" % n, vec1024_file(ents[n], n, False))
         write(outdir, "vectors-1024/d127/e%d.lean" % n, vec1024_file(ents[n], n, True))
+    im64 = ["FalconPrecision.Exec.Round3Codec", "FalconPrecision.Exec.Check64",
+            "FalconPrecision.Q64.Final1024"]
+    h64 = read_template("key-check64-1024", "RunHead.lean")
+    for j in range(100 // KC1024):
+        lo, hi = KC1024 * j, KC1024 * (j + 1)
+        write(outdir, "key-check64-1024/run-%d.lean" % j,
+              key_run(im64, kd, h64, "#eval runKeys %d %d" % (lo, hi)))
 
 
 # ---- the Falcon-1024 SamplerZ trace
@@ -550,6 +562,13 @@ def main():
         write(outdir, "vectors/d45/e%d.lean" % n, vec_file(ents[n], n, False))
     for n in (0, 70):
         write(outdir, "vectors/d127/e%d.lean" % n, vec_file(ents[n], n, True))
+    im64 = ["FalconPrecision.Exec.Round3Codec", "FalconPrecision.Exec.Check64G",
+            "FalconPrecision.Q64.Final1024"]
+    h64 = read_template("key-check64-512", "RunHead.lean")
+    for j in range(100 // KC512):
+        lo, hi = KC512 * j, KC512 * (j + 1)
+        write(outdir, "key-check64-512/run-%d.lean" % j,
+              key_run(im64, kd, h64, "#eval runKeys %d %d" % (lo, hi)))
 
 
 main()

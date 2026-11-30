@@ -164,13 +164,15 @@ theorem measure_abs_ge_le (σ c r : ℝ) (hσ : 0 < σ) (hT : tail σ < 1) (hr :
   rw [← ENNReal.ofReal_add h0 h0]
   exact ENNReal.ofReal_le_ofReal (by linarith)
 
+/-- For `σ ≥ 1.277`, `T(σ) ≤ 2⁻³⁸` (`NumTail.tails_le` at `r = 2⁻⁴⁰`). -/
+theorem tail_le_falcon (σ : ℝ) (hσ : 1277 / 1000 ≤ σ) : tail σ ≤ 1 / 2 ^ 38 :=
+  (FalconPrecision.NumTail.tails_le σ (1 / 2 ^ 40) (by linarith)
+    (FalconPrecision.NumTail.exp_bound σ hσ) (by norm_num)).1.trans (by norm_num)
+
 /-- **Falcon instance**: for `σ ≥ 1.277`, `T(σ) < 1` and `κ(σ) ≤ 1 + 2⁻³⁶`. -/
 theorem kappa_falcon (σ : ℝ) (hσ : 1277 / 1000 ≤ σ) : tail σ < 1 ∧ kappa σ ≤ 1 + 1 / 2 ^ 36 := by
   have hσ0 : 0 < σ := by linarith
-  have hT :=
-      (FalconPrecision.NumTail.tails_le σ (1 / 2 ^ 40) hσ0 (FalconPrecision.NumTail.exp_bound σ hσ)
-    (by norm_num)).1
-  have hT' : tail σ ≤ 1 / 2 ^ 38 := hT.trans (by norm_num)
+  have hT' := tail_le_falcon σ hσ
   refine ⟨by linarith, ?_⟩
   rw [kappa, div_le_iff₀ (by linarith)]
   nlinarith [hT', tail_nonneg σ hσ0]

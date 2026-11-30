@@ -38,7 +38,9 @@ Assumed, as at Falcon-512: `KeyBP.Good σ1024 δ` on every signing key (`Close �
 real), SamplerZ perfect in every world. Not proved: that key expansion gives `Close δ` for any
 Falcon-1024 key (`Exec.check1024_sound` gives it for every key passing `Exec.check1024`; that a key
 passes is `#eval` evidence only), NTRUSolve, the true leaves' range, signing-query bounds above
-`2²⁹` in the composed theorems (Falcon's `2⁶⁴`), and what hop A at Falcon-1024 does not prove. -/
+`2²⁹` in the composed theorems (Falcon's `2⁶⁴`; for the executable signer in `Q64.Scope1024` on
+`Q64.Key64` keys, `Q64.q64Final1024` covers `K ≤ 2⁶⁴` signing attempts), and what hop A at
+Falcon-1024 does not prove. -/
 
 @[expose] public section
 
