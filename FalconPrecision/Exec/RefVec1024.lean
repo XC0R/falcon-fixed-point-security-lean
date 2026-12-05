@@ -33,9 +33,9 @@ the SamplerZ outputs `(z0, z1)` (in call order `tapeOf 10 z0 z1`, 2048 values).
   `xn = 0` and `xn = 32`.
 
 Not proved here: that `refVecB1024 … = some V` (by `#eval` in the generation runs), that a key
-passes `check1024`, that `twOkN C.x.rc 10` holds for a given rounding (`#eval` only), what holds
-for sampler answers other than the tape, that `(z0, z1)` equals the reference signer's SamplerZ
-outputs; the printer. -/
+passes `check1024`, that `twOkN C.x.rc 10` holds for a given rounding (`#eval`; for ties to even
+also by kernel, `test/ScopeKernel.lean`), what holds for sampler answers other than the tape, that
+`(z0, z1)` equals the reference signer's SamplerZ outputs; the printer. -/
 
 @[expose] public section
 
@@ -85,7 +85,8 @@ def refVecB1024 (δq : ℕ → ℚ) (k : RawKey 10) (c z0 z1 : ZPoly 10) : Optio
 /-- **Reference vectors at Falcon-1024, every unbounded design point with `twOkN C.x.rc 10`**: on
 a key passing `check1024 C.x C.xn δq`, every intermediate of the attempt at `C` conditioned on
 `(z0, z1)` lies in its ball. `refVecB1024 … = some V`, `check1024 … = true` and
-`twOkN C.x.rc 10 = true` are hypotheses (`#eval` evidence only). -/
+`twOkN C.x.rc 10 = true` are hypotheses (`#eval` evidence; the table condition is
+kernel-checked for ties to even in `test/ScopeKernel.lean`). -/
 theorem refVec_sound1024 (C : Choices) (hw : C.word = none) (htw : twOkN C.x.rc 10 = true)
     (δq : ℕ → ℚ) (k : RawKey 10) (hk : check1024 C.x C.xn δq k = true) (c z0 z1 : ZPoly 10)
     (V : SignT MB 10) (hV : refVecB1024 δq k c z0 z1 = some V) :

@@ -35,12 +35,13 @@ restart loop of cap `N` (not the table cutoff) makes at most `N` signing queries
 Not proved here: `ffsX_refines` at depth `L ≥ 10` (false: `arithX`'s tables are exact above level
 8; it is stated for `L ≤ 9`), nor `ffsX_refinesN` at depth `> N` (stated for depth `≤ N`); hop B
 for range checks (`C.rchk = some R`: `runX`, `runX1024` have none); a Lean term `Adm C` or
-`AdmN N C` for a concrete `C` (`twOk` and `twOkN rc 10` are true only by `#eval` of `twOkFast`,
-`twOkFastN`; `twOkN rc N` for `N > 10` is not evaluated); that the whole signer
-`signMsgX` (loop, salt, norm check) is the hop-B experiment (only the attempt `signX` is its
-signing oracle, with the query count `pathSum_signLoopX`); that a key passes `check` (not proved
-for any key); multiply-first, the split path, half-spectrum storage; the sampler (`hE`, `hM`, `hF`);
-32.64 inside hop B without the clamp. -/
+`AdmN N C` for a concrete `C` other than ties to even (`twOk` and `twOkN rc 10` are true by `#eval`
+of `twOkFast`, `twOkFastN`, and for ties to even by kernel evaluation in `test/ScopeKernel.lean`;
+`twOkN rc N` for `N > 10` is not evaluated); that the whole signer `signMsgX` (loop, salt, norm
+check) is the hop-B experiment (only the attempt `signX` is its signing oracle, with the query count
+`pathSum_signLoopX`); that a key passes `check` (not proved for any key); multiply-first, the split
+path, half-spectrum storage; the sampler (`hE`, `hM`, `hF`); 32.64 inside hop B without the clamp.
+-/
 
 @[expose] public section
 

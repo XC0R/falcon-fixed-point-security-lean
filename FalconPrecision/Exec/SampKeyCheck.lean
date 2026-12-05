@@ -241,11 +241,11 @@ experiment `oe` on checked raw Falcon-1024 keys (`specK1024`), the executable si
 `check1024` (`CheckedKey1024.toSampKey1024`, `toSamp1024`, `embedS_toSamp1024`). With saturated
 shifts the additive `2⁻⁷⁰` makes the statement empty for success `≤ 2⁻⁷⁰` and is most of the
 threshold for `T ≤ 2⁵⁵`. Every other hypothesis, and what is not proved, are those of
-`falcon1024_exec_sampler_vs_true`: `AdmN 10 C` (by `#eval` only), `K ≤ 2²⁹`, `hδ`; hypotheses on
-ideal worlds only (`hE`, `hM`, `hF`, `hsamp`, `hI`); not proved: that any key passes `check1024`,
-what `falcon1024_exec_vs_true` does not prove otherwise, the PRNG (`ub` is ideal), the unbounded
-loop (`fuel = 128`), SamplerZ's floating/fixed-point arithmetic (exact in `ℚ`), NIST's 79-bit table
-(`tab79` is ours), more than `2²⁹` signing queries. -/
+`falcon1024_exec_sampler_vs_true`: `AdmN 10 C` (by `#eval`; kernel-checked for ties to even), `K ≤
+2²⁹`, `hδ`; hypotheses on ideal worlds only (`hE`, `hM`, `hF`, `hsamp`, `hI`); not proved: that any
+key passes `check1024`, what `falcon1024_exec_vs_true` does not prove otherwise, the PRNG (`ub` is
+ideal), the unbounded loop (`fuel = 128`), SamplerZ's floating/fixed-point arithmetic (exact in
+`ℚ`), NIST's 79-bit table (`tab79` is ours), more than `2²⁹` signing queries. -/
 theorem falcon1024_exec_sampler_vs_true_checked [∀ t, Nonempty (aux t)]
     (C : Choices) (hC : AdmN 10 C) (hR : C.rchk = none) (hq77 : C.qinv = .w77) (δq : ℕ → ℚ)
     (K : ℕ) (hK : K ≤ 2 ^ 29)
@@ -284,11 +284,11 @@ every experiment `oe` on checked raw Falcon-1024 keys (`specK1024`), the executa
 `check1024` (`CheckedKey1024.toSampKey1024`, `toSamp1024`, `embedS_toSamp1024`). With saturated
 shifts the additive `2⁻⁷⁰` makes the statement empty for success `≤ 2⁻⁷⁰` and is most of the
 threshold for `T ≤ 2⁵⁵`. Every other hypothesis, and what is not proved, are those of
-`falcon1024_exec_sampler_vs_true43`: `AdmN 10 C` (by `#eval` only), `K ≤ 2²⁹`; hypotheses on ideal
-worlds only (`hE`, `hM`, `hF`, `hsamp`, `hI`); not proved: that any key passes `check1024`, what
-`falcon1024_exec_vs_true` does not prove otherwise, the PRNG (`ub` is ideal), the unbounded loop
-(`fuel = 128`), SamplerZ's floating/fixed-point arithmetic (exact in `ℚ`), NIST's 79-bit table
-(`tab79` is ours), more than `2²⁹` signing queries. -/
+`falcon1024_exec_sampler_vs_true43`: `AdmN 10 C` (by `#eval`; kernel-checked for ties to even), `K ≤
+2²⁹`; hypotheses on ideal worlds only (`hE`, `hM`, `hF`, `hsamp`, `hI`); not proved: that any key
+passes `check1024`, what `falcon1024_exec_vs_true` does not prove otherwise, the PRNG (`ub` is
+ideal), the unbounded loop (`fuel = 128`), SamplerZ's floating/fixed-point arithmetic (exact in
+`ℚ`), NIST's 79-bit table (`tab79` is ours), more than `2²⁹` signing queries. -/
 theorem falcon1024_exec_sampler_vs_true43_checked [∀ t, Nonempty (aux t)]
     (C : Choices) (hC : AdmN 10 C) (hR : C.rchk = none) (hq77 : C.qinv = .w77)
     (K : ℕ) (hK : K ≤ 2 ^ 29) (T : ℝ≥0∞) (hT : 1 ≤ T)
@@ -327,11 +327,11 @@ every experiment `oe` on checked raw Falcon-1024 keys (`specK1024`), the executa
 `check1024` (`CheckedKey1024.toSampKey1024`, `toSamp1024`, `embedS_toSamp1024`). With saturated
 shifts the additive `2⁻⁷⁰` makes the statement empty for success `≤ 2⁻⁷⁰` and is most of the
 threshold for `T ≤ 2⁵⁵`. Every other hypothesis, and what is not proved, are those of
-`falcon1024_exec_sampler_vs_true127`: `AdmN 10 C` (by `#eval` only), `K ≤ 2²⁹`; hypotheses on ideal
-worlds only (`hE`, `hM`, `hF`, `hsamp`, `hI`); not proved: that any key passes `check1024`, what
-`falcon1024_exec_vs_true` does not prove otherwise, the PRNG (`ub` is ideal), the unbounded loop
-(`fuel = 128`), SamplerZ's floating/fixed-point arithmetic (exact in `ℚ`), NIST's 79-bit table
-(`tab79` is ours), more than `2²⁹` signing queries. -/
+`falcon1024_exec_sampler_vs_true127`: `AdmN 10 C` (by `#eval`; kernel-checked for ties to even), `K
+≤ 2²⁹`; hypotheses on ideal worlds only (`hE`, `hM`, `hF`, `hsamp`, `hI`); not proved: that any key
+passes `check1024`, what `falcon1024_exec_vs_true` does not prove otherwise, the PRNG (`ub` is
+ideal), the unbounded loop (`fuel = 128`), SamplerZ's floating/fixed-point arithmetic (exact in
+`ℚ`), NIST's 79-bit table (`tab79` is ours), more than `2²⁹` signing queries. -/
 theorem falcon1024_exec_sampler_vs_true127_checked [∀ t, Nonempty (aux t)]
     (C : Choices) (hC : AdmN 10 C) (hR : C.rchk = none) (hq77 : C.qinv = .w77)
     (K : ℕ) (hK : K ≤ 2 ^ 29) (T : ℝ≥0∞) (hT : 1 ≤ T)
@@ -371,11 +371,11 @@ every experiment `oe` on checked raw Falcon-1024 keys (`specK1024`), the executa
 with shift rejection (`C.samp.shiftRej = true`, additive `0`): with saturated shifts the additive
 `2⁻⁷⁰` makes the statement empty for success `≤ 2⁻⁷⁰` and is most of the threshold for `T ≤ 2¹⁸³`.
 Every other hypothesis, and what is not proved, are those of `falcon1024_exec_sampler_vs_true256`:
-`AdmN 10 C` (by `#eval` only), `K ≤ 2²⁹`, `hδ`; hypotheses on ideal worlds only (`hE`, `hM`, `hF`,
-`hsamp`, `hI`); not proved: that any key passes `check1024`, what `falcon1024_exec_vs_true256`
-does not prove otherwise, the PRNG (`ub` is ideal), the unbounded loop (`fuel = 128`), SamplerZ's
-floating/fixed-point arithmetic (exact in `ℚ`), NIST's 79-bit table (`tab79` is ours), more than
-`2²⁹` signing queries. -/
+`AdmN 10 C` (by `#eval`; kernel-checked for ties to even), `K ≤ 2²⁹`, `hδ`; hypotheses on ideal
+worlds only (`hE`, `hM`, `hF`, `hsamp`, `hI`); not proved: that any key passes `check1024`, what
+`falcon1024_exec_vs_true256` does not prove otherwise, the PRNG (`ub` is ideal), the unbounded loop
+(`fuel = 128`), SamplerZ's floating/fixed-point arithmetic (exact in `ℚ`), NIST's 79-bit table
+(`tab79` is ours), more than `2²⁹` signing queries. -/
 theorem falcon1024_exec_sampler_vs_true256_checked [∀ t, Nonempty (aux t)]
     (C : Choices) (hC : AdmN 10 C) (hR : C.rchk = none) (hq77 : C.qinv = .w77) (δq : ℕ → ℚ)
     (K : ℕ) (hK : K ≤ 2 ^ 29)
@@ -415,11 +415,11 @@ every experiment `oe` on checked raw Falcon-1024 keys (`specK1024`), the executa
 with shift rejection (`C.samp.shiftRej = true`, additive `0`): with saturated shifts the additive
 `2⁻⁷⁰` makes the statement empty for success `≤ 2⁻⁷⁰` and is most of the threshold for `T ≤ 2¹⁸³`.
 Every other hypothesis, and what is not proved, are those of
-`falcon1024_exec_sampler_vs_true256_43`: `AdmN 10 C` (by `#eval` only), `K ≤ 2²⁹`; hypotheses on
-ideal worlds only (`hE`, `hM`, `hF`, `hsamp`, `hI`); not proved: that any key passes `check1024`,
-what `falcon1024_exec_vs_true256` does not prove otherwise, the PRNG (`ub` is ideal), the
-unbounded loop (`fuel = 128`), SamplerZ's floating/fixed-point arithmetic (exact in `ℚ`), NIST's
-79-bit table (`tab79` is ours), more than `2²⁹` signing queries. -/
+`falcon1024_exec_sampler_vs_true256_43`: `AdmN 10 C` (by `#eval`; kernel-checked for ties to even),
+`K ≤ 2²⁹`; hypotheses on ideal worlds only (`hE`, `hM`, `hF`, `hsamp`, `hI`); not proved: that any
+key passes `check1024`, what `falcon1024_exec_vs_true256` does not prove otherwise, the PRNG (`ub`
+is ideal), the unbounded loop (`fuel = 128`), SamplerZ's floating/fixed-point arithmetic (exact in
+`ℚ`), NIST's 79-bit table (`tab79` is ours), more than `2²⁹` signing queries. -/
 theorem falcon1024_exec_sampler_vs_true256_43_checked [∀ t, Nonempty (aux t)]
     (C : Choices) (hC : AdmN 10 C) (hR : C.rchk = none) (hq77 : C.qinv = .w77)
     (K : ℕ) (hK : K ≤ 2 ^ 29) (T : ℝ≥0∞) (hT : 1 ≤ T)
@@ -459,11 +459,11 @@ every experiment `oe` on checked raw Falcon-1024 keys (`specK1024`), the executa
 with shift rejection (`C.samp.shiftRej = true`, additive `0`): with saturated shifts the additive
 `2⁻⁷⁰` makes the statement empty for success `≤ 2⁻⁷⁰` and is most of the threshold for `T ≤ 2¹⁸³`.
 Every other hypothesis, and what is not proved, are those of
-`falcon1024_exec_sampler_vs_true256_127`: `AdmN 10 C` (by `#eval` only), `K ≤ 2²⁹`; hypotheses on
-ideal worlds only (`hE`, `hM`, `hF`, `hsamp`, `hI`); not proved: that any key passes `check1024`,
-what `falcon1024_exec_vs_true256` does not prove otherwise, the PRNG (`ub` is ideal), the
-unbounded loop (`fuel = 128`), SamplerZ's floating/fixed-point arithmetic (exact in `ℚ`), NIST's
-79-bit table (`tab79` is ours), more than `2²⁹` signing queries. -/
+`falcon1024_exec_sampler_vs_true256_127`: `AdmN 10 C` (by `#eval`; kernel-checked for ties to even),
+`K ≤ 2²⁹`; hypotheses on ideal worlds only (`hE`, `hM`, `hF`, `hsamp`, `hI`); not proved: that any
+key passes `check1024`, what `falcon1024_exec_vs_true256` does not prove otherwise, the PRNG (`ub`
+is ideal), the unbounded loop (`fuel = 128`), SamplerZ's floating/fixed-point arithmetic (exact in
+`ℚ`), NIST's 79-bit table (`tab79` is ours), more than `2²⁹` signing queries. -/
 theorem falcon1024_exec_sampler_vs_true256_127_checked [∀ t, Nonempty (aux t)]
     (C : Choices) (hC : AdmN 10 C) (hR : C.rchk = none) (hq77 : C.qinv = .w77)
     (K : ℕ) (hK : K ≤ 2 ^ 29) (T : ℝ≥0∞) (hT : 1 ≤ T)
@@ -758,10 +758,10 @@ statement for every experiment `oe` on such keys (`specKCR1024`), the signer who
 `SampKey1024` is derived from `check1024` (`rKey1024Equiv`, `toR1024`, `embedR_toR1024`). With
 saturated shifts the additive `2⁻⁷⁰` makes the statement empty for success `≤ 2⁻⁷⁰` and is most of
 the threshold for `T ≤ 2⁵⁵`. Every other hypothesis, and what is not proved, are those of
-`falcon1024_exec_word_sampler_vs_true`: `AdmN 10 C` (by `#eval` only), `K ≤ 2²⁹`, `hδ`;
-hypotheses on ideal worlds only (`hE`, `hM`, `hF`, `hsamp`, `hI`); not proved: that any key passes
-`check1024` or `checkRange … σ1024q` (`#eval` runs on round-3 KAT keys are evidence), `i < 27` or
-`i > 64`, what `falcon1024_exec_sampler_vs_true` does not prove otherwise, that a word
+`falcon1024_exec_word_sampler_vs_true`: `AdmN 10 C` (by `#eval`; kernel-checked for ties to even),
+`K ≤ 2²⁹`, `hδ`; hypotheses on ideal worlds only (`hE`, `hM`, `hF`, `hsamp`, `hI`); not proved: that
+any key passes `check1024` or `checkRange … σ1024q` (`#eval` runs on round-3 KAT keys are evidence),
+`i < 27` or `i > 64`, what `falcon1024_exec_sampler_vs_true` does not prove otherwise, that a word
 implementation of each operation computes `Fx.wrap` of the unbounded result, key expansion `storeC`
 on words (words reduce only the attempt `signX`, not the whole signer `signMsgX`). -/
 theorem falcon1024_exec_word_sampler_vs_true_checked [∀ t, Nonempty (aux t)]
@@ -805,12 +805,12 @@ and the embedding `embedCR1024`; the leaf range of `SampKey1024` is derived from
 (`C.samp.shiftRej = true`, additive `0`): with saturated shifts the additive `2⁻⁷⁰` makes the
 statement empty for success `≤ 2⁻⁷⁰` and is most of the threshold for `T ≤ 2¹⁸³`. Every other
 hypothesis, and what is not proved, are those of `falcon1024_exec_word_sampler_vs_true256`:
-`AdmN 10 C` (by `#eval` only), `K ≤ 2²⁹`, `hδ`; hypotheses on ideal worlds only (`hE`, `hM`, `hF`,
-`hsamp`, `hI`); not proved: that any key passes `check1024` or `checkRange … σ1024q` (`#eval` runs
-on round-3 KAT keys are evidence), `i < 27` or `i > 64`, what `falcon1024_exec_sampler_vs_true256`
-does not prove otherwise, that a word implementation of each operation computes `Fx.wrap` of the
-unbounded result, key expansion `storeC` on words (words reduce only the attempt `signX`, not the
-whole signer `signMsgX`). -/
+`AdmN 10 C` (by `#eval`; kernel-checked for ties to even), `K ≤ 2²⁹`, `hδ`; hypotheses on ideal
+worlds only (`hE`, `hM`, `hF`, `hsamp`, `hI`); not proved: that any key passes `check1024` or
+`checkRange … σ1024q` (`#eval` runs on round-3 KAT keys are evidence), `i < 27` or `i > 64`, what
+`falcon1024_exec_sampler_vs_true256` does not prove otherwise, that a word implementation of each
+operation computes `Fx.wrap` of the unbounded result, key expansion `storeC` on words (words reduce
+only the attempt `signX`, not the whole signer `signMsgX`). -/
 theorem falcon1024_exec_word_sampler_vs_true256_checked [∀ t, Nonempty (aux t)]
     (C : Choices) (hC : AdmN 10 C) (hR : C.rchk = none) (hq77 : C.qinv = .w77) (i : ℕ)
     (hi27 : 27 ≤ i) (hi64 : i ≤ 64) (δq : ℕ → ℚ) (K : ℕ) (hK : K ≤ 2 ^ 29)

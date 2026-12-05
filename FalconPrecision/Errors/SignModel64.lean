@@ -10,8 +10,9 @@ public import FalconPrecision.Errors.FFSampModel64
 
 /-! # Type 1 fixed-point signing (64.64 / 32.64); Theorem 2 without `hN`, `hS₂`
 
-The non-split scale-first Type 1 chain of ePrint 2026/2431 §3.1 (which §5 suggests pinning for FIPS
-206; NIST plans 64.64 fixed-point signing, §1): every value at 64 fractional bits (`Arith64`,
+The non-split Type 1 chain of ePrint 2026/2431 §3.1 in the scale-first target order (which §5
+suggests pinning for FIPS 206; §5 also recommends the split path, not modelled; NIST plans 64.64
+fixed-point signing, §1): every value at 64 fractional bits (`Arith64`,
 `FxModel64`), the target in the scale-first order `t̂ = ((-ĉ/q) ⊙ F̂, (ĉ/q) ⊙ f̂)` with `ĉ = FFT(c)`
 computed from the integers `c` (the input of the FFT is exact), `ĉ/q` by `divq` (one rounding per
 component, stored `1/q`), `F̂`, `f̂` by the same FFT (`Arith.fft`), products by `mul`. Exact: `t0E`,
@@ -440,14 +441,15 @@ T·2⁻¹²⁸` in E (exact signing on the stored tree with the same aborts). `h
 Against abort-free exact signing X and check-free Type 1 signing F′ see `falcon512_exact64`,
 `falcon512_exact64'` (`AbortExact`); hop B (true tree) is not proved. No implementation (2026/2431's
 fxp32.64 signer, [DAB26] 64.64, c-fn-dsa) is shown to meet `sign164`'s operation sequence; the
-multiply-first order and the split path are not modelled. Keys: the paper's modified NTRUGen (ePrint
-2026/1531 Alg. 2, `γ = (255, 4, 3500, 24)`), not Falcon round 3 or FIPS 206 draft keys; `Key`'s
-exact bounds hold up to keygen's rounding; the stored tree passed the checks of `FTree` and is not
-tied to the key. SamplerZ is assumed perfect (`hE`, `hM`, `hF`). No UF-CMA game is defined: `oa` is
-any experiment. The norm check and restarts are integer code in `oa`. Register overflow is not
-represented. The FIPS 206 draft signs in binary64; a fixed-point specification is planned by NIST
-and not published. Other hypotheses: `ρ : Arith64` (each operation within its bound, `FxModel64`),
-the bounds of `Key`, the checks of `FTree`. -/
+multiply-first order and the split path are not modelled. Keys: any with `Key`'s bounds (`255`,
+`3500`: two of the checks of the paper's modified NTRUGen, ePrint 2026/1531 Alg. 2), which Falcon
+round-3 key generation and that of NIST's 2025 FIPS 206 preview do not run; they hold up to keygen's
+rounding; the stored tree passed the checks of `FTree` and is not tied to the key. SamplerZ is
+assumed perfect (`hE`, `hM`, `hF`). No UF-CMA game is defined: `oa` is any experiment. The norm
+check and restarts are integer code in `oa`. Register overflow is not represented. NIST's 2025 FIPS
+206 preview signed in binary64; NIST plans 64.64 fixed-point signing (2026-09-28), not published.
+Other hypotheses: `ρ : Arith64` (each operation within its bound, `FxModel64`), the bounds of `Key`,
+the checks of `FTree`. -/
 theorem falcon512_model64 (ρ : Arith64 (1 / 2 ^ 65)) (K : ℕ) (hK : K ≤ 2 ^ 38) (T : ℝ≥0∞)
     (hT : 1 ≤ T)
     (implA : QueryImpl aux m) (implE implM implF : QueryImpl (FalconGame.spec aux CallP) m)

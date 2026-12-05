@@ -62,13 +62,14 @@ the concrete `check64 Θ1024` / `check64_512 Θ1024`; `Meaningful` does not excl
 accepts no key, which only runs of the check on keys exclude (on the round-3 KAT keys: evidence,
 not a proof).
 
-Not proved by the target (as 0.6.0, plus): that any key passes `check64` (acceptance on KAT keys
-is evidence); `AdmN 10 C` beyond `#eval`; range checks (`C.rchk = none`); words (`C.word = none`);
-half-spectrum storage; multiply-first and the split path; the unbounded loop (`fuel = 128`);
-SamplerZ's internal arithmetic exact in `ℚ`; key expansion in unbounded `Int`; NTRUSolve / key
-generation; the true leaves' range; binary64 implementations; the PRNG (`ub` ideal); side channels;
-NIST's 79-bit table (ours); the restart loop as a whole (`signMsgX`). `K` counts signing attempts
-(fewer than `2⁶⁴` signatures); the statement is empty for success below `c_S·K·η₁`. -/
+Not proved by the target (as 0.6.0, plus): that any key passes `check64` (acceptance on KAT keys is
+evidence); `AdmN 10 C` beyond `#eval` (except for one `C`: `test/ScopeKernel.lean`); range checks
+(`C.rchk = none`); words (`C.word = none`); half-spectrum storage; multiply-first and the split
+path; the unbounded loop (`fuel = 128`); SamplerZ's internal arithmetic exact in `ℚ`; key expansion
+in unbounded `Int`; NTRUSolve / key generation; the true leaves' range; binary64 implementations;
+the PRNG (`ub` ideal); side channels; NIST's 79-bit table (ours); the restart loop as a whole
+(`signMsgX`). `K` counts signing attempts (fewer than `2⁶⁴` signatures); the statement is empty for
+success below `c_S·K·η₁`. -/
 
 @[expose] public section
 
@@ -171,8 +172,9 @@ def embed64_512 (P : XChoices) (n : ℕ) (δq : ℕ → ℚ) (check64 : Check64_
 
 /-! ## Scope and ideal worlds (as 0.6.0) -/
 
-/-- The scope of the Falcon-1024 target: `AdmN 10 C` (holds by `#eval` only), no range checks,
-`1/q` at 77 bits, shift rejection, `32` extra key-expansion fraction bits. -/
+/-- The scope of the Falcon-1024 target: `AdmN 10 C` (by `#eval`; one concrete `C` is kernel-checked
+in `test/ScopeKernel.lean`), no range checks, `1/q` at 77 bits, shift rejection, `32` extra
+key-expansion fraction bits. -/
 structure Scope1024 (C : Choices) : Prop where
   adm : AdmN 10 C
   rchk : C.rchk = none

@@ -35,22 +35,25 @@ overflow no other register and obtain the integers `z` exactly. E is exact signi
 tree with the same aborts. For exact stored-tree signing X without aborts,
 `Pr_X[s] ≥ Pr_E[s] - Pr_E[abort]`, so `Pr_F[s] > T·2⁻¹²⁶` gives `Pr_X[s] > T·2⁻¹²⁸ - Pr_E[abort]`;
 bounding `Pr_E[abort]` is a Lemma 12-type statement about exact signing, not proved. Neither world
-is the FIPS 206 draft signer, which signs in binary64 floating point; the draft as previewed by NIST
-does not specify fixed-point signing (paper §7, Type 2, tag 21) and asked for feedback on adding it.
+is the signer of NIST's 2025 FIPS 206 preview, which signed in binary64 floating point; NIST plans
+64.64 fixed-point signing (pqc-forum, 2026-09-28), which is not this model (the paper's Type 2
+format, §7, tag 21).
 
-Keys. The keys are those of the paper's modified NTRUGen (Alg. 2), not Falcon round 3 or FIPS 206
-draft keys: the checks `γf,g = 255` (l. 7, §8.3), `γF,G = 3500` (l. 13, §8.4), `γhybrid = 4` (l. 8,
-§8.5), `γroot = 24` (l. 14-15, §8.6) and the `‖ℓ̂‖∞` check of `FTree` are in neither. `Key` states
-the first two on the exact FFT; keygen runs them in fixed point, so they hold only up to keygen's
-rounding (not formalised). The root `ℓ̂` bound comes from `γroot` directly (Lemma 7 (12)); the inner
-one uses Lemma 8 (16), which is pen-and-paper only.
+Keys. The keys are any with `Key`'s bounds (two of the checks of the paper's modified NTRUGen, Alg.
+2). Falcon round-3 key generation and that of NIST's 2025 FIPS 206 preview do not run them: the
+checks `γf,g = 255` (l. 7, §8.3), `γF,G = 3500` (l. 13, §8.4), `γhybrid = 4` (l. 8, §8.5), `γroot =
+24` (l. 14-15, §8.6) and the `‖ℓ̂‖∞` check of `FTree` are in neither (NIST plans to add the checks
+later formats need, pqc-forum, 2026-09-28; not modelled). `Key` states the first two on the exact
+FFT; keygen runs them in fixed point, so they hold only up to keygen's rounding (not formalised).
+The root `ℓ̂` bound comes from `γroot` directly (Lemma 7 (12)); the inner one uses Lemma 8 (16),
+which is pen-and-paper only.
 
 Remaining hypotheses (all local): `ρ : Arith`, each operation within its bound, including the
 twiddle tables within `0.7072·2⁻⁶³` of the exact roots and `c/q` within `½` ulp at tag 0 (the paper
 gives the tags of `c/q`, not its computation; §3.4 describes division as a reciprocal followed by a
 product); `tw 0 ()` is within `0.7072·2⁻⁶³` of `i`, which tag 0 cannot hold, so an implementation is
 an instance when its size-2 merge multiplies by `±i` exactly; the bounds of `Key`; the stored tree
-passed the checks of `FTree` (leaves, FIPS 206 draft; `ℓ̂` ranges).
+passed the checks of `FTree` (leaves, NIST's 2025 FIPS 206 preview; `ℓ̂` ranges).
 
 Not proved: hop B (stored tree to true tree), so no statement relative to exact Falcon;
 `Pr_E[abort]` (Lemma 12); register overflow outside the checked values; the computation of the
@@ -478,13 +481,13 @@ success `> T·2⁻¹²⁸` in E (exact signing on the stored tree with the same 
 
 Not a statement about exact signing without aborts X: `Pr_F[s] > T·2⁻¹²⁶` gives `Pr_X[s] > T·2⁻¹²⁸ -
 Pr_E[abort]`, and `Pr_E[abort]` (a Lemma 12-type bound on exact values at range `2²¹ - 2`; Lemma 12
-at `λ = 128` gives only about `K·2⁻¹²⁸`) is not bounded; hop B (true tree) is not proved. Keys: the
-paper's modified NTRUGen (Alg. 2), not Falcon round 3 or FIPS 206 draft keys; `Key`'s exact bounds
-hold up to keygen's fixed-point rounding. SamplerZ is assumed perfect (`hE`, `hM`, `hF`). No UF-CMA
-game is defined: `oa` is any experiment. The FIPS 206 draft signs in binary64 floating point; the
-draft as previewed by NIST does not specify fixed-point signing (NIST asked for feedback on adding
-it). The norm check and restarts are integer code in `oa`. Other hypotheses: those of the module
-docstring (`ρ`, `Key`, `FTree`). -/
+at `λ = 128` gives only about `K·2⁻¹²⁸`) is not bounded; hop B (true tree) is not proved. Keys: any
+with `Key`'s bounds (two of the checks of the paper's modified NTRUGen, Alg. 2), which Falcon
+round-3 key generation and that of NIST's 2025 FIPS 206 preview do not run; `Key`'s exact bounds
+hold up to keygen's rounding. SamplerZ is assumed perfect (`hE`, `hM`, `hF`). No UF-CMA game is
+defined: `oa` is any experiment. NIST's 2025 FIPS 206 preview signed in binary64 floating point;
+NIST plans 64.64 fixed-point signing (2026-09-28), not modelled here. The norm check and restarts
+are integer code in `oa`. Other hypotheses: those of the module docstring (`ρ`, `Key`, `FTree`). -/
 theorem falcon512_model (ρ : Arith) (K : ℕ) (hK : K ≤ 2 ^ 38) (T : ℝ≥0∞) (hT : 1 ≤ T)
     (implA : QueryImpl aux m)
     (implE implM implF : QueryImpl (FalconGame.spec aux CallP) m)

@@ -30,12 +30,12 @@ makes the statements empty for success `≤ 2⁻⁷⁰` and is most of the thres
 with shift rejection (`C.samp.shiftRej = true`, additive `0`). `exec_sampler_worlds_exist1024`
 states that the ideal-world hypotheses hold together with `UnifBits` in one monad.
 
-Not proved here: what `falcon1024_exec_vs_true(256)` do not prove, among them: `AdmN 10 C` holds
-only by `#eval` (E24) and excludes multiply-first; that any key passes `check1024` is not proved for
-any key (every key passing it is a `SampKey1024`: `sampKey1024Equiv`, `Exec.SampKeyCheck`); the
-restart loop and the whole signer `signMsgX`; range checks; the split path and
-half-spectrum storage; words (here `C.word = none`; `(i + 64)`-bit words are
-`Exec.SignWordHop1024`). Also: the PRNG (`ub` is ideal); the unbounded loop (`fuel = 128`);
+Not proved here: what `falcon1024_exec_vs_true(256)` do not prove, among them: `AdmN 10 C` holds by
+`#eval` (E24; for ties to even also by kernel, `test/ScopeKernel.lean`) and excludes multiply-first;
+that any key passes `check1024` is not proved for any key (every key passing it is a `SampKey1024`:
+`sampKey1024Equiv`, `Exec.SampKeyCheck`); the restart loop and the whole signer `signMsgX`; range
+checks; the split path and half-spectrum storage; words (here `C.word = none`; `(i + 64)`-bit words
+are `Exec.SignWordHop1024`). Also: the PRNG (`ub` is ideal); the unbounded loop (`fuel = 128`);
 SamplerZ's floating/fixed-point arithmetic (`x`, `ccs`, `r` exact in `ℚ`); NIST's 79-bit table
 (`tab79` is ours); more than `2²⁹` signing queries (Falcon's bound is `2⁶⁴`; for the executable
 signer in `Q64.Scope1024` on `Q64.Key64` keys, `Q64.q64Final1024` covers `K ≤ 2⁶⁴` signing
@@ -218,8 +218,8 @@ signing on the true tree. With saturated shifts (the spec's own SamplerZ) the ad
 the statement empty for success `≤ 2⁻⁷⁰` and is most of the threshold for `T ≤ 2⁵⁵`. Hypotheses on
 ideal worlds only: those of `falcon1024_exec_vs_true` for an ideal sampler `sampI` (`hE`, `hM`,
 `hF`, `hsamp`), and `hI`. Not proved: what `falcon1024_exec_vs_true` does not prove (`AdmN 10 C` by
-`#eval` only; no key is proved to pass `check1024`; keys passing it are `SampKey1024`s,
-`sampKey1024Equiv`); the PRNG (`ub` is ideal); the unbounded loop
+`#eval`, for ties to even also by kernel; no key is proved to pass `check1024`; keys passing it are
+`SampKey1024`s, `sampKey1024Equiv`); the PRNG (`ub` is ideal); the unbounded loop
 (`fuel = 128`); SamplerZ's floating/fixed-point arithmetic (`x`, `ccs`, `r` exact in `ℚ`); NIST's
 79-bit table (`tab79` is ours); more than `2²⁹` signing queries (Falcon's bound is `2⁶⁴`).
 On checked keys: `falcon1024_exec_sampler_vs_true_checked` (`Exec.SampKeyCheck`). -/

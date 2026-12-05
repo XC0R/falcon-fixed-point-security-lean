@@ -135,8 +135,9 @@ theorem exec64G_eq (L : ℕ) (S : CheckParams) (SP : SampParams) (C : Choices) (
 
 /-! ## Scope -/
 
-/-- The scope of the target at size `2^(L+1)`: `AdmN (L+1) C` (holds by `#eval` only), no range
-checks, `1/q` at 77 bits, shift rejection, `32` extra key-expansion fraction bits. -/
+/-- The scope of the target at size `2^(L+1)`: `AdmN (L+1) C` (by `#eval`; `test/ScopeKernel.lean`
+kernel-checks `Scope1024`, `Scope512` for one `C`), no range checks, `1/q` at 77 bits, shift
+rejection, `32` extra key-expansion fraction bits. -/
 structure ScopeG (L : ℕ) (C : Choices) : Prop where
   adm : AdmN (L + 1) C
   rchk : C.rchk = none

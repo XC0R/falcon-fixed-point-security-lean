@@ -20,8 +20,9 @@ at `δ43q_1024` and `δ127q_1024`: the `falcon1024_*_checked` statements of `Exe
 with the fixed-point world replaced by the executable signer's world (`execImpl1024`), for
 choices with `AdmN 10 C`, no range checks (`C.rchk = none`) and `1/q` at 77 bits.
 
-Not proved here: a Lean term `AdmN 10 C` for a concrete `C` (its condition `twOkN C.x.rc 10`
-holds only by `#eval` of `twOkFastN`, which is evidence, not a kernel proof); that a key passes
+Not proved here: a Lean term `AdmN 10 C` for a concrete `C` other than ties to even (its condition
+`twOkN C.x.rc 10` holds by `#eval` of `twOkFastN`, which is evidence, not a kernel proof; for ties
+to even it is kernel-checked in `test/ScopeKernel.lean`); that a key passes
 `check1024` (not proved for any key); hop B for range checks; that the whole signer `signMsgX` is
 the hop-B experiment, and a query count of its restart loop at Falcon-1024 (`pathSum_signLoopX`
 is at Falcon-512); words (stated for `C.word = none`; the ranges and words of `signX` are
@@ -148,8 +149,9 @@ most `K ≤ 2²⁹` signing queries along every execution, `K·s2B1024 41.5 δ �
 that is `D_{σ̄,t̄}` (`hF` on a world `implF` agreeing with it on grid values): success
 `> T·2⁻¹²⁶ + 2⁻²⁸⁰` with the executable signer (`execImpl1024`) gives success
 `> T·2⁻¹³¹ - 2⁻²⁸¹` with exact signing on the true tree. `AdmN 10 C` is a hypothesis (its table
-condition `twOkN C.x.rc 10` holds only by `#eval`, not a kernel proof). Other hypotheses and what
-is not proved: those of `falcon1024_fixed_vs_true_checked`. -/
+condition `twOkN C.x.rc 10` holds by `#eval`, not a kernel proof, except for ties to even:
+`test/ScopeKernel.lean`). Other hypotheses and what is not proved: those of
+`falcon1024_fixed_vs_true_checked`. -/
 theorem falcon1024_exec_vs_true [∀ t, Countable (aux t)] [∀ t, Nonempty (aux t)]
     (C : Choices) (hC : AdmN 10 C) (hR : C.rchk = none) (hq77 : C.qinv = .w77) (δq : ℕ → ℚ)
     (K : ℕ) (hK : K ≤ 2 ^ 29)
@@ -186,8 +188,8 @@ theorem falcon1024_exec_vs_true [∀ t, Countable (aux t)] [∀ t, Nonempty (aux
 /-- **Instance** of `falcon1024_exec_vs_true` at the uniform tree error `2⁻⁴³` (`δ43q_1024`),
 `K ≤ 2²⁹`, by `falcon1024_fixed_vs_true43_checked`. That a key passes
 `check1024 C.x C.xn δ43q_1024` is a hypothesis on every signing key (`specK1024`), not proved for
-any key; `AdmN 10 C` is a hypothesis (`#eval` evidence only). Other hypotheses, and what is not
-proved: those of `falcon1024_exec_vs_true`. -/
+any key; `AdmN 10 C` is a hypothesis (`#eval` evidence; kernel-checked for ties to even). Other
+hypotheses, and what is not proved: those of `falcon1024_exec_vs_true`. -/
 theorem falcon1024_exec_vs_true43 [∀ t, Countable (aux t)] [∀ t, Nonempty (aux t)]
     (C : Choices) (hC : AdmN 10 C) (hR : C.rchk = none) (hq77 : C.qinv = .w77)
     (K : ℕ) (hK : K ≤ 2 ^ 29) (T : ℝ≥0∞) (hT : 1 ≤ T)
@@ -224,8 +226,8 @@ theorem falcon1024_exec_vs_true43 [∀ t, Countable (aux t)] [∀ t, Nonempty (a
 /-- **Instance** of `falcon1024_exec_vs_true` at the tree error `δ127q_1024` (`2⁻⁵⁸` at the root,
 `2⁻⁶³` below), `K ≤ 2²⁹`, by `falcon1024_fixed_vs_true127_checked`. That a key passes
 `check1024 C.x C.xn δ127q_1024` is a hypothesis on every signing key (`specK1024`), not proved for
-any key; `AdmN 10 C` is a hypothesis (`#eval` evidence only). Other hypotheses, and what is not
-proved: those of `falcon1024_exec_vs_true`. -/
+any key; `AdmN 10 C` is a hypothesis (`#eval` evidence; kernel-checked for ties to even). Other
+hypotheses, and what is not proved: those of `falcon1024_exec_vs_true`. -/
 theorem falcon1024_exec_vs_true127 [∀ t, Countable (aux t)] [∀ t, Nonempty (aux t)]
     (C : Choices) (hC : AdmN 10 C) (hR : C.rchk = none) (hq77 : C.qinv = .w77)
     (K : ℕ) (hK : K ≤ 2 ^ 29) (T : ℝ≥0∞) (hT : 1 ≤ T)
@@ -264,8 +266,8 @@ level**: `falcon1024_fixed_vs_true256_checked` with the fixed-point world replac
 executable signer's world (`execImpl1024`), for choices with `AdmN 10 C`, `C.rchk = none` and
 `1/q` at 77 bits; `K ≤ 2²⁹`, `K·s2B1024 41.5 δ ≤ 2⁻¹⁰`: success `> T·2⁻²⁵⁴ + 2⁻²⁸⁰` with the
 executable signer gives success `> T·2⁻²⁵⁹ - 2⁻²⁸¹` with exact signing on the true tree.
-`AdmN 10 C` is a hypothesis (`#eval` evidence only). Other hypotheses and what is not proved:
-those of `falcon1024_fixed_vs_true256_checked`. -/
+`AdmN 10 C` is a hypothesis (`#eval` evidence; kernel-checked for ties to even). Other hypotheses
+and what is not proved: those of `falcon1024_fixed_vs_true256_checked`. -/
 theorem falcon1024_exec_vs_true256 [∀ t, Countable (aux t)] [∀ t, Nonempty (aux t)]
     (C : Choices) (hC : AdmN 10 C) (hR : C.rchk = none) (hq77 : C.qinv = .w77) (δq : ℕ → ℚ)
     (K : ℕ) (hK : K ≤ 2 ^ 29)
@@ -302,8 +304,8 @@ theorem falcon1024_exec_vs_true256 [∀ t, Countable (aux t)] [∀ t, Nonempty (
 /-- **Instance** of `falcon1024_exec_vs_true256` at the uniform tree error `2⁻⁴³` (`δ43q_1024`),
 `K ≤ 2²⁹`, by `falcon1024_fixed_vs_true256_43_checked`. That a key passes
 `check1024 C.x C.xn δ43q_1024` is a hypothesis on every signing key (`specK1024`), not proved for
-any key; `AdmN 10 C` is a hypothesis (`#eval` evidence only). Other hypotheses, and what is not
-proved: those of `falcon1024_exec_vs_true256`. -/
+any key; `AdmN 10 C` is a hypothesis (`#eval` evidence; kernel-checked for ties to even). Other
+hypotheses, and what is not proved: those of `falcon1024_exec_vs_true256`. -/
 theorem falcon1024_exec_vs_true256_43 [∀ t, Countable (aux t)] [∀ t, Nonempty (aux t)]
     (C : Choices) (hC : AdmN 10 C) (hR : C.rchk = none) (hq77 : C.qinv = .w77)
     (K : ℕ) (hK : K ≤ 2 ^ 29) (T : ℝ≥0∞) (hT : 1 ≤ T)
@@ -340,8 +342,8 @@ theorem falcon1024_exec_vs_true256_43 [∀ t, Countable (aux t)] [∀ t, Nonempt
 /-- **Instance** of `falcon1024_exec_vs_true256` at the tree error `δ127q_1024` (`2⁻⁵⁸` at the
 root, `2⁻⁶³` below), `K ≤ 2²⁹`, by `falcon1024_fixed_vs_true256_127_checked`. That a key passes
 `check1024 C.x C.xn δ127q_1024` is a hypothesis on every signing key (`specK1024`), not proved for
-any key; `AdmN 10 C` is a hypothesis (`#eval` evidence only). Other hypotheses, and what is not
-proved: those of `falcon1024_exec_vs_true256`. -/
+any key; `AdmN 10 C` is a hypothesis (`#eval` evidence; kernel-checked for ties to even). Other
+hypotheses, and what is not proved: those of `falcon1024_exec_vs_true256`. -/
 theorem falcon1024_exec_vs_true256_127 [∀ t, Countable (aux t)] [∀ t, Nonempty (aux t)]
     (C : Choices) (hC : AdmN 10 C) (hR : C.rchk = none) (hq77 : C.qinv = .w77)
     (K : ℕ) (hK : K ≤ 2 ^ 29) (T : ℝ≥0∞) (hT : 1 ≤ T)
