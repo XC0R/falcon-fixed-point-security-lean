@@ -15,7 +15,7 @@ are stated as `O(ϵ)`. This repository proves those lemmas and both main theorem
 every `O(·)` replaced by an explicit constant and the main theorems in the form of a success-probability transfer for
 one experiment ([Form of the security statements](#form-of-the-security-statements)), and instantiates them at the
 Falcon-512 and Falcon-1024 parameters of the Falcon round-3 specification (v1.2). Falcon is being standardised by NIST
-as FN-DSA (FIPS 206); as of 2026-12-01 no draft of FIPS 206 had been published, and NIST plans fixed-point signing
+as FN-DSA (FIPS 206); as of 2026-12-05 no draft of FIPS 206 had been published, and NIST plans fixed-point signing
 (64.64) and key generation (pqc-forum, 2026-09-28). Statements below about "the FIPS 206 draft" refer to the draft as
 previewed by NIST in its FIPS 206 status talk (Perlner, 2025). The parameters used are those of the round-3
 specification.
@@ -76,6 +76,44 @@ the Lean statements (README, LIMITS.md, docstrings in nine Lean files: the statu
 adds `test/ScopeKernel.lean`: one concrete choice in `Q64.Scope1024` and `Q64.Scope512` (`scope1024_cScope`,
 `scope512_cScope`), its twiddle tables decided by kernel evaluation.
 
+Release 0.8.0 changes no statement of 0.7.1 (in earlier modules it adds declarations and shortens two proofs; see
+[Development](#development)). It adds, for the executable track, a theorem on the condition in NIST's FIPS 206 plan
+(pqc-forum, 2026-09-28): "assuming we take the recommendations regarding key generation" of ePrint 2026/1531 (Table 5,
+p. 42), "a 32.64 fixed-point format should yield equivalent KATs". Theorem B (`Exec.TheoremB`): at Falcon-512, and at
+Falcon-1024 with γroot, a raw key whose exact quantities meet the "Yes" checks `‖F̂‖, ‖Ĝ‖ ≤ γF,G` (§8.4) and
+`αhybrid ≤ γhybrid` (§8.5), Falcon's `αGPV ≤ 1.17` (spec v1.2 (3.28), stated over the FFT slots as in 2026/1531 eq. (6);
+that the two agree, by Parseval, is not formalised) and `fG − gF = q` is signed bit-identically by the 32.64 and the
+64.64 signer, for a scale-first signer whose key expansion runs at 64 fraction bits (`C.xn = 0`, NIST's format) with
+ties-to-even or ties-away rounding (`C.x.rm`), every root and division mode, and tables passing `twOkN` and `twConjN`
+(kernel-checked for ties to even). At Falcon-512 (`γhybrid = 4`, `γF,G = 3500`): `Exec.sign32_eq_sign64_B512` (the
+signing attempt, sampler answers clamped to `⌊t̄⌋ ± 19`) and `Exec.signMsgZ_32_64_B512` (the signer with the executable
+SamplerZ, on every message, salt source, hash and random-bit source). At Falcon-1024, at the thresholds of ePrint
+2026/2431 §3.3 (`γhybrid² = 2¹⁹/q`, `γF,G = 7365`; ePrint 2026/1531 gives none for Falcon-1024), with the check
+`‖g10/g00‖ ≤ γroot` (Suggested in 2026/1531 Table 5, §8.6) at 2026/2431's `γroot = 32`: `Exec.sign32_eq_sign64_BR1024`,
+`Exec.signMsgZ_32_64_BR1024`; without it, only `(i + 64)`-bit words with `35 ≤ i ≤ 64` against 64.64
+(`Exec.signX_word_eq_64_B1024`, `Exec.signMsgZ_word_eq_64_B1024`), which is not a proof that the 32.64 and 64.64 outputs
+differ. No key is proved to satisfy the premises: key generation (its rejection sampling and its fixed-point computation
+of the checks) is not modelled. The LTYZ25 sampler tweak, a "Yes" item of 2026/1531 Table 5 (§8.1), is not modelled: the
+signer forms use round-3 SamplerZ. See [Signer](#signer), [Design-space pairs](#design-space-pairs) and
+[LIMITS.md](LIMITS.md#theorem-b).
+The other pieces of 0.8.0. At scale-first with the tables, `checkRange` at `W = 19` follows from the per-key check
+(Falcon-512 every `i ≥ 29`, Falcon-1024 every `i ≥ 31`; `Exec.RangeOfCheck`, `Exec.RangeOfCheck1024`), so 32.64 = 64.64
+and the composed security theorems on words (`Exec.WordHopOfCheck`) need no `checkRange` premise. Over general check
+thresholds with `σlo ≥ 0` and `Λq ≥ 0` that satisfy explicit side conditions (`SideP`), 32.64 = 64.64 follows from the
+check, the tables and scale-first (`Exec.SignRangeP`), and from the parts of the check that the proof uses
+(`Exec.SignCore`). At the thresholds of ePrint 2026/1531's "Yes" checks (`Exec.RangeOfCheckYes`) it holds at Falcon-512,
+and at Falcon-1024 with 2026/2431's `γroot = 32`; without `γroot`, Falcon-1024 is covered only for `(i + 64)`-bit words
+with `35 ≤ i ≤ 64` against 64.64, which is not a proof that the 32.64 and 64.64 outputs differ. Lemma 8 of ePrint
+2026/1531 ((16) at every non-root factor; (15) at the root and at the leaves, not as a statement at the inner diagonals)
+and the leaf range from `αGPV` are proved on the exact tree of a raw key with `fG − gF = q` and `αhybrid ≤ α`, resp.
+`αGPV ≤ α`, `0 < α` (`Errors.LDLHybrid`, `Exec.HybridTree`); at Falcon-512 the lower end of that range at `αGPV = 1.17`,
+`σ512/(1.17·√q)`, is below `σmin` (`Exec.gpv512_sigmaMin_gap`). For a raw key with `fG − gF = q`, the "Yes" checks and a
+root factor bound, and tables `twOkN`, the stored key tree at 64 fraction bits is within explicit bounds of the exact
+tree (`Exec.ExpandErr`, `Exec.ExpandErrTree`). The stored tree is exactly conjugate-symmetric for ties-to-even and
+ties-away rounding, given conjugate-symmetric tables (`twConjN`) and, in direct division, nonzero divisors
+(`Exec.StoreReal`). The root factor bound of ePrint 2026/1531 eq. (40) is proved from `fG − gF = q` and the "Yes" checks
+(`Exec.RootBound`).
+
 Scope: the theorems are proved for leaf standard deviations in `[1.277, 2]` (both Falcon parameter sets have
 `σmin ≥ 1.2778`, `σmax = 1.8205`), with explicit conditions in place of the paper's smoothing-parameter hypotheses
 (`σmin ≥ √(1+3αΔσ)·ηϵ(Z)`, `αΔσ ≤ 1/8`); leaf errors enter as `|1/σ̄ᵢ² − 1/σᵢ²|` (the instances convert from the
@@ -125,6 +163,8 @@ measured RMSE gives over `2n·Qs = 2⁷⁰` calls (no restarts).
 | `Errors.FFSamp.ffs_pathS`, `ffs_pathN` | Alg. 8 | along every execution of the model `ffs` (budgets derived, not assumed): `Σ(t̄ − t)² ≤ (Ā_L·e + C̄_L)²` for input ℓ2 error `≤ e` when `L ≤ 9` and `Ā_L·e + C̄_L ≤ 2⁻¹⁰`; `≤ 2^(L+1)` SamplerZ calls |
 | `Errors.FFSamp.Uses.pathS`, `Uses.pathN` | — | `K` calls of `sign1`: `K·(49·3.65·2⁻³² + 135700·2⁻⁴²)²`, `1024·K` |
 | `Errors.LDL.falcon512_leaf` | Lemma 8, §7.3 item 3 | given `hroot`, `hstep`, `hs`: leaves `\|σ̄ᵢ/σᵢ − 1\| ≤ 2⁻⁴²` |
+| `Errors.HopB.ffldl_child_hybrid` | 2026/1531 Lemma 8, interval form, p. 23 | `D` real with values in `[lo, hi]`, `0 < lo`: the child tree of `ffldl` built from the split of `D` has every factor `≤ (hi − lo)/(hi + lo)` and every leaf `σ/√d`, `d ∈ [lo, hi]` |
+| `Errors.HopB.ffldl_child_mean` | towards 2026/1531 Lemma 6, proof, p. 18 (the mean induction is not in the paper) | `D` real with positive values: every leaf of that child tree is `σ/√d` with `d` between the harmonic and the arithmetic mean of `D` (`hmRe D ≤ d ≤ amRe D`) |
 | `Errors.FFTRec.fft_rec_err` | §7.3 item 1 | recursive FFT error `E_{L+1} = (2 + δ)E_L + δ·2^L·A + r` |
 | `RenyiPath.PathSum.bind`, `PathSumP.bind` | (Lemma 16 budgets) | path budgets add along `>>=` |
 | `RenyiPath.BlockPath.pathSum` | (Lemma 16 budgets) | `K` blocks with path sum `≤ c` each give path sum `≤ K·c` |
@@ -163,9 +203,9 @@ sides; the values, not proved, are about `2⁻¹⁴³·⁹` (E side) and `2⁻¹
   satisfy `|c i| < q`.
 - F′ runs the same `ox`, answered by `D_{σ̄,t̄}`: fixed-point signing with no range checks.
 - E side: clamping every SamplerZ answer of E to within `30` of its centre costs `p(30)` per query
-  (`AbortTV.etvDist_implT_le`). Clamped answers keep every checked exact value in range (route B′: merges are `√2`
-  times unitary, line 10 adds `ℓ̂⊙δ1`, deterministic part `≤ 512·3500`), so `sign164` and `sign164G ρ (fun _ _ _ =>
-  True)` are equal on clamped runs.
+  (`AbortTV.etvDist_implT_le`). Clamped answers keep every checked exact value in range (route B′: merges are `√2` times
+  unitary, line 10 adds `ℓ̂⊙δ1`, deterministic part `≤ 512·3500`), so `sign164` and `sign164G ρ (fun _ _ _ => True)` are
+  equal on clamped runs.
 - F side: an answer of F is kept when it lies within `29.9` of the computed centre `t̄` and `(t̄ − t)² ≤ 2⁻⁸`, and is
   otherwise replaced by the rounded exact centre (`clampF`). Along every execution of `oa` the sum of `(t̄ − t)²` is
   `≤ 2⁻⁹` (`Uses64.pathS`), so no query with `(t̄ − t)² > 2⁻⁸` occurs, and the clamped answers lie within `30` of the
@@ -178,11 +218,14 @@ sides; the values, not proved, are about `2⁻¹⁴³·⁹` (E side) and `2⁻¹
 The ffSampling path budget, the check margins, the clamp lemma and the two total-variation bounds of S8 are stated for
 any node bounds `Λ` and norm factors `N` satisfying `Errors.FFSamp.TreeBounds` and any depth (`Budget Λ Lr`); the
 Falcon-512 theorems above are their instances, with the statements of 0.5.0. At Falcon-1024 (`n = 1024`, depth 10,
-`σmin = 1.298280334`): stored trees `FTree1024` with `‖ℓ̂‖∞ ≤ 32.0001` at the root and `≤ 0.9990` below, keys
-`Key1024` with `‖f̂‖∞ ≤ 256`, `‖F̂‖∞ ≤ 7365` (the thresholds `γroot = 32`, `γhybrid = 6.53`, `γf,g = 256`, `γF,G =
-7365` of ePrint 2026/2431 §3.3, tuple B, with `≤` where that paper uses `<`; the inner bound `0.9990` is above
-`(γhybrid⁴ − 1)/(γhybrid⁴ + 1) = 0.99890…`, the bound from `γhybrid` of 2026/2431 Table 1 and Lemma 8 (16) of ePrint
-2026/1531, which is not formalised), and range checks `‖·‖ ≤ R64_1024 − 1`, `R64_1024 = 2²⁷` (`sign164R R64_1024`).
+`σmin = 1.298280334`): stored trees `FTree1024` with `‖ℓ̂‖∞ ≤ 32.0001` at the root and `≤ 0.9990` below, keys `Key1024`
+with `‖f̂‖∞ ≤ 256`, `‖F̂‖∞ ≤ 7365` (the thresholds `γroot = 32`, `γhybrid = √(2¹⁹/q) ≈ 6.53`, `γf,g = 256`,
+`γF,G = 7365` of ePrint 2026/2431 §3.3, p. 8, tuple B, with `≤` where that paper uses `<`; the inner bound `0.9990` is
+above `(γhybrid⁴ − 1)/(γhybrid⁴ + 1) = 0.99890…` at `γhybrid² = 2¹⁹/q`, the bound from Lemma 8 (16) of ePrint 2026/1531;
+proved for the exact tree of a raw key with `fG − gF = q` and `αhybrid ≤ α`, `0 < α`, `α² ≤ 2¹⁹/q`
+(`Exec.RawKey.trueTree_hybrid1024`: every non-root `‖ℓ̂‖ ≤ lam1024q j`; for the executable track's stored tree under
+further premises, `Exec.storeC_ok1024`), not for `FTree1024`, which nothing ties to a key; no key is proved to satisfy
+these premises), and range checks `‖·‖ ≤ R64_1024 − 1`, `R64_1024 = 2²⁷` (`sign164R R64_1024`).
 
 | Lean | Statement |
 |---|---|
@@ -329,9 +372,12 @@ calls `sign1` at most `K` times (restarts included) and otherwise makes only aux
   paper's modified NTRUGen (Alg. 2 l. 7, 13; §8.3-8.4). Keygen runs them in fixed point, so they hold up to
   keygen's rounding (not formalised).
 - Tree: `FTree` holds every stored leaf in `[1.277833697, 1.8205]` (leaf range check, as in the FIPS 206 draft) and
-  `‖ℓ̂‖∞ ≤ 24.0001` at the root, `≤ 0.9923` below. The `ℓ̂` check is added by the model; it is in neither Falcon
-  round 3 nor the FIPS 206 draft. The root bound corresponds to `γroot = 24` (Alg. 2 l. 14-15, Lemma 7 (12)), the
-  inner one to `γhybrid = 4` (Alg. 2 l. 8) through Lemma 8 (16). Nothing ties the tree to the key `f, F`.
+  `‖ℓ̂‖∞ ≤ 24.0001` at the root, `≤ 0.9923` below. The `ℓ̂` check is added by the model; it is in neither Falcon round 3
+  nor the FIPS 206 draft. The root bound corresponds to `γroot = 24` (Alg. 2 l. 14-15, Lemma 7 (12)), the inner one to
+  `γhybrid = 4` (Alg. 2 l. 8) through Lemma 8 (16), proved on the exact tree of a raw key with `fG − gF = q` and
+  `αhybrid ≤ 4` (`Exec.RawKey.trueTree_hybrid4`: every non-root `‖ℓ̂‖ ≤ lam512q j`; `Exec.hybrid4_le_lam512q`:
+  `(4⁴ − 1)/(4⁴ + 1) = 255/257 ≤ 0.9923`); no key is proved to satisfy the premises. Nothing ties the tree to the key
+  `f, F`.
 
 ### Explicit constants compared with the paper
 
@@ -366,14 +412,20 @@ composition with the signer, `Exec.falcon1024_exec_sampler_vs_true(256)` and
 `Exec.sampKey1024Equiv`; and the design-space equivalences and witnesses, `Exec.SignEquiv1024` and
 `Exec.SignWitness1024`; and the reference vectors, `Exec.refVec_sound1024`, `Exec.refVec_word1024`,
 `Exec.refVec_exact1024` and `Exec.signX_log1024`; and, from 0.7.0, the extended check `Exec.check64` and the `2⁶⁴`
-results, [below](#results-at-264-signing-attempts-falcon-1024-and-falcon-512)), and it is not a FIPS 206 implementation
-(FIPS 206 is unpublished as of 2026-12-01; the FN-DSA encoding instance is provisional). Facts about concrete keys, KAT
-entries and inputs are computed by `#eval` (compiled code run by Lean's interpreter) and are not checked by the kernel;
-the theorems take them as `Bool` premises (`check … = true`, `checkRange … = true`, `entryOkB e = true`, `wit*B = true`,
-`wit*B1024 = true`, `refVecB … = some V`, `refVecB1024 … = some V`, and `twOk rc = true`, `twOkN rc 10 = true` (directly
-or as fields of `Adm C`, `AdmN 10 C`); from 0.7.1 the last two are also kernel-checked for ties to even,
-`test/ScopeKernel.lean`). [LIMITS.md](LIMITS.md) lists what each part does not prove and every `#eval` fact, with the
-command that re-runs it and its recorded output.
+results, [below](#results-at-264-signing-attempts-falcon-1024-and-falcon-512); and, from 0.8.0,
+`Exec.checkRange_of_check1024` and its corollaries, the Falcon-1024 forms of `Exec.RangeOfCheckYes`,
+`Exec.WordHopOfCheck`, `Exec.HybridTree`, `Exec.ExpandErrTree` and `Exec.RootBound`, and Theorem B, `Exec.TheoremB`),
+and it is not a FIPS 206 implementation (FIPS 206 is unpublished as of 2026-12-05; the FN-DSA encoding instance is
+provisional). Facts about concrete keys, KAT entries and inputs are computed by `#eval` (compiled code run by Lean's
+interpreter) and are not checked by the kernel; the theorems take them as `Bool` premises (`check … = true`,
+`checkRange … = true`, `entryOkB e = true`, `wit*B = true`, `wit*B1024 = true`, `refVecB … = some V`,
+`refVecB1024 … = some V`, and `twOk rc = true`, `twOkN rc 10 = true` (directly or as fields of `Adm C`, `AdmN 10 C`);
+from 0.7.1 the last two are also kernel-checked for ties to even, `test/ScopeKernel.lean`). At scale-first, `checkRange`
+at `W = 19` follows from the check and the tables for `i ≥ 29` (Falcon-1024: `i ≥ 31`),
+`Exec.checkRange_of_check(1024)`. Theorem B (`Exec.TheoremB`) takes no `#eval` result as a premise on the key: its key
+premises are `ntruB k = true` (`fG − gF = q`) and statements on exact values; its table premises `twOkN`, `twConjN` are
+kernel-checked for ties to even (`test/ScopeKernel.lean`, `test/ExecStoreReal.lean`). [LIMITS.md](LIMITS.md) lists what
+each part does not prove and every `#eval` fact, with the command that re-runs it and its recorded output.
 
 ### Arithmetic and key expansion
 
@@ -398,6 +450,16 @@ relative radius `≤ 2⁻⁴²`, and `fG − gF = q` in `ℤ[x]/(x⁵¹² + 1)`.
 | `Exec.checkFast_eq1024` | — | `checkFast` at the `check1024` thresholds is `check1024` |
 | `Exec.falcon1024_fixed_vs_true_checked`, `Exec.falcon1024_fixed_vs_true256_checked` | — | `Errors.HopB.falcon1024_fixed_vs_true` and `falcon1024_fixed_vs_true256` with `KeyBP.Good σ1024 δ` replaced by `check1024 P n δq k = true` on every raw signing key (their other hypotheses, among them `K ≤ 2²⁹` and `K·s2B1024 41.5 δ ≤ 2⁻⁹`, resp. `2⁻¹⁰`) |
 | `Exec.falcon1024_fixed_vs_true43_checked`, `…127_checked`, `…256_43_checked`, `…256_127_checked` | — | the checked theorems at `δ43q_1024` and `δ127q_1024`, with the budget proved |
+| `Exec.RawKey.hybridLe_iff`, `Exec.RawKey.d11_realIn` | 2026/1531 eq. (7); Lemma 8 (15) at the root | `ntruB`, `0 < α`: `HybridLe α` (αhybrid ≤ α per FFT slot) iff every `g00` is real in `[q/α², q·α²]`; then the root's `D11 = q²/g00` is too |
+| `Exec.RawKey.trueTree_hybrid` | 2026/1531 Lemma 8 (15) at the leaves, (16), p. 23 | `ntruB`, `HybridLe α`, `0 < α`: below the root of the exact tree `k.trueTree σ` every `‖ℓ̂‖ ≤ (α⁴ − 1)/(α⁴ + 1)`, every leaf `σ/√d`, `d ∈ [q/α², q·α²]`; not the stored tree; no key is proved to satisfy the premises |
+| `Exec.RawKey.trueTree_hybrid4`, `Exec.RawKey.trueTree_hybrid1024` | 2026/1531 Lemma 8 (16); Alg. 2 l. 8; 2026/2431 §3.3 | the same at `α = 4` (Falcon-512, every non-root `‖ℓ̂‖ ≤ lam512q j`) and at every `0 < α`, `α² ≤ 2¹⁹/q` (Falcon-1024, `≤ lam1024q j`) |
+| `Exec.RawKey.trueTree_gpv`, `Exec.RawKey.trueTree_gpv_leafIn` | 2026/1531 eq. (6), Lemma 6, proof, p. 18 | `ntruB`, `GpvLe α` (αGPV ≤ α in the form of eq. (6) over the FFT slots), `0 < α`: below the root of the exact tree every leaf is `σ/√d`, `d ∈ [q/α², q·α²]`; so in `[a, b]` when `a²·α²·q ≤ σ²`, `α²·σ² ≤ b²·q` (`0 ≤ σ`, `0 ≤ b`) |
+| `Exec.RawKey.trueTree_gpv1024`, `Exec.RawKey.trueTree_gpv512`, `Exec.RawKey.trueTree_gpv512_min` | spec Alg. 11 l. 2, Table 3.3 | `ntruB`, αGPV ≤ 1.17: the exact Falcon-1024 leaves lie in `[1.298280334, 1.8205]`, the exact Falcon-512 leaves in `[1.277833696, 1.8205]`, and in `[σmin, 1.8205]`, `σmin = 1.277833697`, when `α²·q·σmin² ≤ σ512²` |
+| `Exec.gpv512_sigmaMin_gap`, `Exec.RawKey.trueTree_gpv512_gap`, `Exec.gpv512_gap_witness` | spec (2.13), Alg. 11 l. 2, Table 3.3 | `¬ (1.17²·q·σmin² ≤ σ512²)`; for a raw key with `ntruB` and `¬ GpvLe α` where `σ512² < α²·q·σmin²` (true at `α = 1.16999999993`), a first leaf of the exact Falcon-512 tree is `< σmin`; that such a key exists is not proved |
+| `Exec.RawKey.root_le512`, `Exec.RawKey.root_le1024` | 2026/1531 eq. (40), §8.6, p. 43 | `ntruB`, `HybridLe 4` (resp. `α² ≤ 2¹⁹/q`, `HybridLe α`), `‖F̂‖, ‖Ĝ‖ ≤ 3500` (resp. `7365`): the root factor `‖g10/g00‖ ≤ 178.61` (resp. `613.71`); `Exec.RawKey.norm_g10_div_g00_le` at every `α > 0`, `BF` |
+| `Exec.storeC_near512`, `Exec.storeC_near1024` | — | `ntruB`, `HybridLe 4` (resp. `α² ≤ 2¹⁹/q`, `HybridLe α`), `twOkN P.rc 9` (resp. `10`), `‖F̂‖, ‖Ĝ‖ ≤ 3500` (resp. `7365`), `‖g10/g00‖ ≤ 179` (resp. `614`), every rounding rule, division and root mode: the stored tree at 64 fraction bits (`storeC P 0 k`) has its root factor within `2·10⁻⁹` (resp. `2·10⁻⁸`), every other factor within `2·10⁻⁶` (resp. `7·10⁻⁵`) and every leaf within relative `2·10⁻⁶` (resp. `7·10⁻⁵`) of the exact tree; at every size under explicit error budgets: `Exec.expandC_near` |
+| `Exec.storeC_ok512`, `Exec.storeC_ok1024` | — | the premises of `storeC_near512` (resp. `1024`) with a root bound `Λr ≤ 179` (resp. `614`) and `GpvLe (117/100)`: the stored tree satisfies the tree conditions `CTree.Ok σlo Λq` of the check at `σlo ≤ 1.2778·(1 − 2·10⁻⁶)` (resp. `1.2982·(1 − 7·10⁻⁵)`), below SamplerZ's `σmin`, and thresholds `Λq` above `255/257 + 2·10⁻⁶` (resp. `0.99898`) below the root and `Λr + 2·10⁻⁹` (resp. `Λr + 2·10⁻⁸`) at the root |
+| `Exec.storeC_realB` | — | `P.rm` ties to even or ties away, tables `twConjN P.rc (64 + n) L`, and in direct division every divisor of the expansion nonzero (`expandDivB`): the stored tree `storeC P n k σq` is exactly conjugate-symmetric (`realB`), for every size, `n`, `σq` and raw key `k`; `Exec.expandDivB512`, `Exec.expandDivB1024` give `expandDivB` at `n = 0` under the premises of `storeC_near512` (resp. `1024`) |
 
 By `#eval`, with `rm = rc` ties to even or ties up, `dm = direct`, `root = plain`: `checkFast` at `δ45q` with
 `xn = 0` (fixed point at 64 fraction bits) is `true` for 92 of the 100 round-3 Falcon-512 KAT keys, the other 8
@@ -430,6 +492,15 @@ Falcon-1024 it is `checkRange C i W k σ1024q` (tables `twOkN rc 10`, stored tre
 | `Exec.leafX_im` | — | `i ≤ 64`, `check`, `checkRange C i W k`, `\|c j\| < q`, sampler answers within `W` of `⌊t̄⌋`: every leaf centre of the unbounded attempt has `\|Im t̄\| ≤ imE i` (`2^(i−1)·2⁻³²` for `i ≥ 1`, `2⁻³²` at `i = 0`) |
 | `Exec.signX_word1024` | 2026/1531 §3.4 | `27 ≤ i ≤ 64`, `check1024`, `checkRange C i W k σ1024q = true`, sampler answers clamped to `⌊t̄⌋ ± W`, a lawful monad: the attempt on `(i + 64)`-bit words equals the attempt on unbounded `Int` (`k : RawKey 10`, stored tree `storeC … σ1024q`) |
 | `Exec.sign32_eq_sign64_1024` | — | `check1024`, `checkRange C i W k σ1024q` at `i = 32` and `i = 64`, a lawful monad, sampler answers clamped to `⌊t̄⌋ ± W`: the 32.64 and 64.64 attempts at Falcon-1024 are bit-identical |
+| `Exec.checkRange_of_check`, `Exec.checkRange_of_check1024` | — | scale-first, `check` (resp. `check1024`) at any `δq`, tables `twOk C.x.rc` (resp. `twOkN C.x.rc 10`): `checkRange C i 19 k` for every `i ≥ 29` (resp. `checkRange C i 19 k σ1024q`, every `i ≥ 31`); over the thresholds: `Exec.checkRange_of_checkP` |
+| `Exec.sign32_eq_sign64_of_check`, `Exec.sign32_eq_sign64_1024_of_check` | 2026/1531 §7.4 | `sign32_eq_sign64` (resp. `sign32_eq_sign64_1024`) at `W = 19` with `check` (resp. `check1024`), the tables and scale-first in place of `check` and `checkRange` at `i = 32` and `64` |
+| `Exec.sign32_eq_sign64_of_checkP` | 2026/1531 §7.4 | scale-first, `twOkN C.x.rc (L + 1)`, `L + 1 ≤ 10`, `check` at thresholds `fB, FB ≤ 2⁴⁰`, `σlo ≥ 0`, `Λq ≥ 0`, `SideP` at `i = 32` and `64`: the 32.64 and 64.64 attempts are bit-identical; `Exec.sign32_eq_sign64_of_core`: the same with `SignCore` (the parts of `check` the proof uses: the `f̂`, `F̂` bounds, `CTree.Ok`, `realB`) in place of `check` |
+| `Exec.sign32_eq_sign64_yes512` | 2026/1531 Table 5, §8.3 item 2, eq. (40) | scale-first, `twOk C.x.rc`, `check … 444 3500 σlo lamY512q` (root `179`, below it `0.9923`), any `σlo ≥ 0`: 32.64 = 64.64 at Falcon-512 |
+| `Exec.signX_word_eq_64_yes1024` | 2026/1531 Table 5; 2026/2431 §3.3 | scale-first, `twOkN C.x.rc 10`, `check … 725 7365 σlo lamY1024q σ1024q` (root `614`, below it `0.9990`), any `σlo ≥ 0`: the attempts on `(i + 64)`-bit and 128-bit words are bit-identical for `35 ≤ i ≤ 64`; `i = 32` is not covered (`SideP` is proved here only for `i ≥ 35`, `Exec.sideY1024`) |
+| `Exec.sign32_eq_sign64_yesR1024` | 2026/1531 Table 5; 2026/2431 §3.3, tuple B | the same with root `32.0001` (`lam1024q`; 2026/2431's `γroot = 32`, a Suggested check in 2026/1531 Table 5): 32.64 = 64.64 at Falcon-1024 |
+| `Exec.sign32_eq_sign64_B512` | 2026/1531 Table 5, p. 42; §7.4 | Theorem B at Falcon-512: scale-first, key expansion at 64 fraction bits (`C.xn = 0`), `C.x.rm` ties to even or ties away, tables `twOkN C.x.rc 9` and `twConjN C.x.rc 64 8`, every root and division mode, a raw key with `fG − gF = q` (`ntruB`), αhybrid ≤ 4 (`HybridLe 4`), αGPV ≤ 1.17 (`GpvLe (117/100)`) and `‖F̂‖, ‖Ĝ‖ ≤ 3500` (exact values), a lawful monad, sampler answers clamped to `⌊t̄⌋ ± 19`: the 32.64 and 64.64 attempts are bit-identical |
+| `Exec.sign32_eq_sign64_BR1024` | 2026/1531 Table 5; 2026/2431 §3.3 | Theorem B at Falcon-1024 with γroot: the same with tables `twOkN C.x.rc 10`, `twConjN C.x.rc 64 9`, `α² ≤ 2¹⁹/q`, `HybridLe α`, `‖F̂‖, ‖Ĝ‖ ≤ 7365` and `‖g10/g00‖ ≤ 32` (2026/2431's `γroot`; the check is Suggested in 2026/1531 Table 5, §8.6) |
+| `Exec.signX_word_eq_64_B1024` | 2026/1531 Table 5; 2026/2431 §3.3 | the premises of `sign32_eq_sign64_BR1024` without `‖g10/g00‖ ≤ 32`: the attempts on `(i + 64)`-bit and 128-bit words are bit-identical for `35 ≤ i ≤ 64`; `i = 32` is not covered (this is not a proof that the outputs differ) |
 | `Exec.leafX_im1024` | — | `27 ≤ i ≤ 64`, `check1024`, `checkRange C i W k σ1024q`, `\|c j\| < q`, sampler answers within `W` of `⌊t̄⌋`: every leaf centre of the unbounded attempt has `\|Im t̄\| ≤ imE i` |
 | `Exec.pathSum_signLoopX` | spec Alg. 10 l. 4-11 | a restart loop with cap `N` on a checked key, whose salt and hash make no signing-oracle call, makes at most `N` signing-oracle calls along every execution |
 
@@ -463,7 +534,7 @@ otherwise `falcon512S` (`sampS c` is `falcon512S` with `σmin := c`).
 | `Exec.exec_sampler_worlds_exist` | — | those ideal-world hypotheses and `UnifBits` hold together in one monad |
 | `Exec.falcon1024_exec_sampler_vs_true`, `falcon1024_exec_sampler_vs_true256` | — | `falcon1024_exec_vs_true`, `falcon1024_exec_vs_true256` with the executable signer running `samplerZ falcon1024S C.samp ub`, on keys passing `check1024` (`SampKey1024`, whose leaf range `[1.298280334, 1.8205]` is derived from `check1024`, `sampKey1024Equiv`; the `_checked` versions state it on checked keys), `AdmN 10 C`, `K ≤ 2²⁹`, `K·s2B1024 41.5 δ ≤ 2⁻⁹` resp. `2⁻¹⁰`, for every SamplerZ choice (`C.samp`; `C.samp.centre` is not read), on uniform bits `ub` (`UnifBits`): `2^(1/64)·(T·2⁻¹²⁶ + 2⁻²⁸⁰) + ε < Pr_exec[s] ⇒ T·2⁻¹³¹ < Pr_Y[s] + 2⁻²⁸¹` resp. `2^(1/64)·(T·2⁻²⁵⁴ + 2⁻²⁸⁰) + ε < Pr_exec[s] ⇒ T·2⁻²⁵⁹ < Pr_Y[s] + 2⁻²⁸¹`, `ε = 0` with shift rejection and `2⁻⁷⁰` with saturated shifts (the λ = 256 statement is meaningful only with shift rejection); the perfect-sampler hypotheses remain only on ideal worlds |
 | `Exec.falcon1024_exec_sampler_vs_true43`, `…127`, `…256_43`, `…256_127` | — | the same at `δ43q_1024` and `δ127q_1024`, with the budget proved |
-| `Exec.sampKeyEquiv`, `sampKey1024Equiv`, `falcon512_exec_sampler_vs_true_checked`, `falcon1024_exec_sampler_vs_true(256)_checked`, `…(43, 127)_checked`, `…256(_43, _127)_checked` | — | keys passing `check` resp. `check1024` are `SampKey`s resp. `SampKey1024`s (`CTree.leavesB_of_okB`: the leaf test of `okB` is SamplerZ's range test); the composed theorems on experiments over checked keys (`specK`, `specK1024`), other hypotheses and constants unchanged; the word theorems likewise (`falcon512_exec_word_sampler_vs_true_checked`, `falcon1024_exec_word_sampler_vs_true(256)_checked`, keys passing the check and `checkRange`) |
+| `Exec.sampKeyEquiv`, `sampKey1024Equiv`, `falcon512_exec_sampler_vs_true_checked`, `falcon1024_exec_sampler_vs_true(256)_checked`, `…(43, 127)_checked`, `…256(_43, _127)_checked` | — | keys passing `check` resp. `check1024` are `SampKey`s resp. `SampKey1024`s (`CTree.leavesB_of_okB`: the leaf test of `okB` is SamplerZ's range test); the composed theorems on experiments over checked keys (`specK`, `specK1024`), other hypotheses and constants unchanged; the word theorems likewise (`falcon512_exec_word_sampler_vs_true_checked`, `falcon1024_exec_word_sampler_vs_true(256)_checked`, keys passing the check and `checkRange`); on keys passing the check alone (scale-first, `W = 19`, under `Adm C` / `AdmN 10 C`): `falcon512_exec_word_sampler_vs_true_of_check` (`29 ≤ i ≤ 64`), `falcon1024_exec_word_sampler_vs_true(256)_of_check` (`31 ≤ i ≤ 64`) |
 | `Exec.exec_sampler_worlds_exist1024` | — | those ideal-world hypotheses (`hI` on `falcon1024S`'s range) and `UnifBits` hold together in one monad |
 
 The sampler step is a Rényi step of order `2¹⁴` over the `1024K ≤ 2⁴⁹` SamplerZ calls. With saturated shifts (the
@@ -492,8 +563,13 @@ script, then fixed draws); the theorems `wit_*` are proved implications `wit*B =
 | `Exec.signMsgX_32_64` | 2026/1531 §3.4 | `check`, `checkRange` at `i = 32` and `i = 64`, every sampler clamped to `⌊t̄⌋ ± W`: the signers whose attempts run on 96-bit and 128-bit words give the same output on every message, salt source and hash |
 | `Exec.signMsgZ_32_64` | — | the same with the executable SamplerZ (`W = 19`), unclamped, on every random-bit source |
 | `Exec.signMsgX_32_64_1024`, `Exec.signMsgZ_32_64_1024` | 2026/1531 §3.4 | `signMsgX_32_64` and `signMsgZ_32_64` at Falcon-1024 (SamplerZ at `falcon1024S`), on keys passing `check1024` and `checkRange · σ1024q` at `i = 32` and `i = 64` |
-| `Exec.falcon512_exec_word_sampler_vs_true` | — | `falcon512_exec_sampler_vs_true` for the signer whose attempts run on `(i + 64)`-bit words, `1 ≤ i ≤ 64`, on keys passing `checkRange C i 19`; same hypotheses and constants; on keys passing `check` and `checkRange C i 19` (`CheckedRKey`, `rKeyEquiv`): `Exec.falcon512_exec_word_sampler_vs_true_checked` |
-| `Exec.falcon1024_exec_word_sampler_vs_true`, `…_vs_true256` | — | `falcon1024_exec_sampler_vs_true(256)` for the signer whose attempts run on `(i + 64)`-bit words, `27 ≤ i ≤ 64`, on keys passing `checkRange C i 19 · σ1024q`; same hypotheses and constants; on keys passing `check1024` and `checkRange C i 19 · σ1024q` (`CheckedRKey1024`, `rKey1024Equiv`): `Exec.falcon1024_exec_word_sampler_vs_true(256)_checked` |
+| `Exec.signMsgZ_32_64_of_check`, `Exec.signMsgZ_32_64_1024_of_check` | 2026/1531 §7.4 | `signMsgZ_32_64` (resp. `signMsgZ_32_64_1024`) with `check` (resp. `check1024`), the tables and scale-first in place of `check` and `checkRange` at `i = 32` and `64` |
+| `Exec.signMsgZ_32_64_of_checkP` | 2026/1531 §7.4 | `sign32_eq_sign64_of_checkP` with the executable SamplerZ (`W = 19`) at any `P` with `hP` (`clampS 19 (samplerZ P s ub) = samplerZ P s ub`), unclamped, on every random-bit source; `Exec.signMsgZ_32_64_of_core` with `SignCore` |
+| `Exec.signMsgZ_32_64_yes512`, `Exec.signMsgZ_32_64_yesR1024` | 2026/1531 Table 5; 2026/2431 §3.3 | `sign32_eq_sign64_yes512`, `sign32_eq_sign64_yesR1024` with the executable SamplerZ (`falcon512S`, `falcon1024S`), unclamped, on every message, salt source, hash and random-bit source |
+| `Exec.signMsgZ_word_eq_64_yes1024` | 2026/1531 Table 5; 2026/2431 §3.3 | `signX_word_eq_64_yes1024` with the executable SamplerZ (`falcon1024S`): `(i + 64)`-bit = 128-bit words for `35 ≤ i ≤ 64`; `i = 32` is not covered |
+| `Exec.signMsgZ_32_64_B512`, `Exec.signMsgZ_32_64_BR1024`, `Exec.signMsgZ_word_eq_64_B1024` | 2026/1531 Table 5, p. 42 | Theorem B for the signer with the executable SamplerZ (`falcon512S`, resp. `falcon1024S`), unclamped: under the premises of `sign32_eq_sign64_B512`, `sign32_eq_sign64_BR1024`, `signX_word_eq_64_B1024` (without the sampler clamp), the same output on every message, salt source, hash and random-bit source (`signMsgZ_word_eq_64_B1024`: `(i + 64)`-bit = 128-bit words, `35 ≤ i ≤ 64`) |
+| `Exec.falcon512_exec_word_sampler_vs_true` | — | `falcon512_exec_sampler_vs_true` for the signer whose attempts run on `(i + 64)`-bit words, `1 ≤ i ≤ 64`, on keys passing `checkRange C i 19`; same hypotheses and constants; on keys passing `check` and `checkRange C i 19` (`CheckedRKey`, `rKeyEquiv`): `Exec.falcon512_exec_word_sampler_vs_true_checked`; on keys passing `check` alone, `29 ≤ i ≤ 64`, under `Adm C`: `Exec.falcon512_exec_word_sampler_vs_true_of_check` |
+| `Exec.falcon1024_exec_word_sampler_vs_true`, `…_vs_true256` | — | `falcon1024_exec_sampler_vs_true(256)` for the signer whose attempts run on `(i + 64)`-bit words, `27 ≤ i ≤ 64`, on keys passing `checkRange C i 19 · σ1024q`; same hypotheses and constants; on keys passing `check1024` and `checkRange C i 19 · σ1024q` (`CheckedRKey1024`, `rKey1024Equiv`): `Exec.falcon1024_exec_word_sampler_vs_true(256)_checked`; on keys passing `check1024` alone, `31 ≤ i ≤ 64`, under `AdmN 10 C`: `Exec.falcon1024_exec_word_sampler_vs_true(256)_of_check` |
 | `Exec.signX_rc`, `Exec.signMsgX_rc` | — | two roundings of stored constants whose tables (and, for the signer, stored `σ`) agree give the same attempt, resp. signer output, on every input |
 | `Exec.signMsgX_store` | 2026/2902 (iii), (iv) | choices that differ only in key expansion (`dm`, `root`, `xn`) give the same signer output on a key whose stored trees are equal |
 | `Exec.signLoopX_one`, `Exec.signMsgX_cap_add` | spec Alg. 10 | with cap 1, salt per attempt and reused salt are equal; with a fresh salt per attempt, cap `N + j` is cap `N` followed, on failure, by cap `j` |
@@ -628,8 +704,10 @@ What these theorems do not prove (besides what 0.6.0's executable track does not
   whole signer `signMsgX` are not the signing oracle. The statements are empty for success below `c_S·K·η₁`
   (at most `2^(9/16)·2⁶⁴·2⁻³⁴⁰`, resp. `2^(9/16)·2⁶⁴·2⁻²¹²`).
 - No UF-CMA game is defined and no cost model ties `T` to the experiment, as in the earlier releases.
-- The PRNG (`ub` is ideal), SamplerZ's internal arithmetic (exact in `ℚ`), the loop cap (`fuel = 128`), NIST's
-  79-bit table (`tab79` is ours), key generation and NTRUSolve, the range of the true leaves, binary64 signers,
+- The PRNG (`ub` is ideal), SamplerZ's internal arithmetic (exact in `ℚ`), the loop cap (`fuel = 128`), NIST's 79-bit
+  table (`tab79` is ours), key generation and NTRUSolve, the range of the true leaves for these keys (proved for raw
+  keys with `fG − gF = q` and `αGPV ≤ 1.17` in `Exec.HybridTree`, not composed; at Falcon-512 a leaf of the exact tree
+  is below `σmin` for `αGPV` in `(σ512/(σmin·√q), 1.17]`, `Exec.RawKey.trueTree_gpv512_gap`), binary64 signers,
   multiply-first, the split path, half-spectrum storage and side channels are not modelled, as in 0.6.0.
 
 ## Related work
@@ -689,17 +767,22 @@ results are in [LIMITS.md](LIMITS.md).
 - Hop B (stored tree to true tree: center shift `(t1 − z1)(ℓ̂ − ℓ)`, leaves `σ̄ → σ`) starts from abort-free exact
   signing on the stored tree (X); the S7 model is not related to X (abort gap above), so S7 states nothing relative
   to exact Falcon.
-- Keys are any with `Key`'s bounds (`255` on `f`, `3500` on `F`: two of the checks of the paper's modified NTRUGen, Alg.
-  2 l. 7, 13); Falcon round-3 key generation and that of NIST's 2025 FIPS 206 preview do not run these checks, and NIST
-  plans to add the checks later formats need (pqc-forum, 2026-09-28; not modelled). The executable track's key check, a
-  different check, accepts 92 of the 100 round-3 Falcon-512 KAT keys (LIMITS.md E3). `Key`'s exact-FFT bounds hold only
-  up to keygen's fixed-point rounding (not formalised).
+- Keys are any with `Key`'s bounds (`255` on `f`, `3500` on `F`: two of the checks of the paper's modified NTRUGen,
+  Alg. 2 l. 7, 13); Falcon round-3 key generation and that of NIST's 2025 FIPS 206 preview do not run these checks, and
+  NIST plans to add the checks later formats need (pqc-forum, 2026-09-28; not modelled). The executable track's key
+  check, a different check, accepts 92 of the 100 round-3 Falcon-512 KAT keys (LIMITS.md E3). `Key`'s exact-FFT bounds
+  hold only up to keygen's fixed-point rounding (not formalised). Theorem B (`Exec.TheoremB`) takes as premises the
+  exact-value checks `‖F̂‖, ‖Ĝ‖ ≤ γF,G` and `αhybrid ≤ γhybrid` of ePrint 2026/1531 Table 5, `αGPV ≤ 1.17` and
+  `fG − gF = q`, not the executable track's check; they too hold for a generated key only up to keygen's rounding (not
+  formalised).
 - SamplerZ is perfect (`hE`, `hM`, `hF`).
 - No UF-CMA game is defined: `oa` is any experiment, and the conclusion transfers a success probability.
 - Overflow is covered only on the checked values; sums and differences inside split, merge and line 10, products,
   each child's merged `ẑ0`, the root's merged output and the FFTs of `c/q`, `f`, `F` are not covered.
-- The computation of the stored tree (ffLDL⋆, reciprocal, rsqrt) is not modelled; `falcon512_leaf` is conditional
-  on `hroot`, `hstep`, `hs`. Lemma 8 (16), behind the inner `ℓ̂` bound, is not formalised.
+- The computation of the stored tree (ffLDL⋆, reciprocal, rsqrt) is not modelled; `falcon512_leaf` is conditional on
+  `hroot`, `hstep`, `hs`. Lemma 8 (16), behind the inner `ℓ̂` bound, is proved on the exact tree of a raw key
+  (`Exec.RawKey.trueTree_hybrid`, given `fG − gF = q` and `αhybrid ≤ α`, which no key is proved to satisfy); S7's tree
+  is not tied to it.
 - Tweak signing (tag 18) is not covered.
 - Recovering `z` from the computed FFT form (invFFT and rounding) is not modelled.
 - The norm check and restarts are integer code on `z` in `oa` (§7.3 item 4); signers computing `s = (t − z)B̂` in
@@ -769,11 +852,13 @@ results are in [LIMITS.md](LIMITS.md).
 - The clamp at `y = 30.5` (every SamplerZ answer within `30.5` of its true centre) is a proof device; no signer
   clamps. It costs `≤ 2⁻¹⁴¹` in X and in Y; in the composed theorems the X side is absorbed into
   `T·2⁻¹²⁸ ≥ T·2⁻¹²⁹ + 2⁻¹⁴¹ + 2⁻¹⁴⁰`.
-- Not proved: that key expansion gives `Close δ` (at `p = 127` or `p = 63`) for any key (the executable track's
-  check implies it per key; no key is proved to pass the check); NTRUSolve (nothing ties `g, G` to `f, F`;
-  `fG − gF = q` is not assumed); the range `[1.2778, 1.825]` of the true leaves (paper §4.1, from `αGPV ≤ 1.17`);
-  any query bound above `2³⁹` for these theorems (for the executable signer in `Q64.Scope512` on `Q64.Key64_512`
-  keys, `Q64.q64Final512` covers `K ≤ 2⁶⁴` signing attempts); and what S8 does not prove.
+- Not proved: that key expansion gives `Close δ` (at `p = 127` or `p = 63`) for any key (the executable track's check
+  implies it per key; no key is proved to pass the check); NTRUSolve (nothing ties `g, G` to `f, F`; `fG − gF = q` is
+  not assumed); the range `[1.2778, 1.825]` of the true leaves for these keys (paper §4.1, from `αGPV ≤ 1.17`; for a raw
+  key with `fG − gF = q` and `αGPV ≤ 1.17` the true leaves are in `[1.277833696, 1.8205]`,
+  `Exec.RawKey.trueTree_gpv512`; not composed with these theorems, and no key is proved to satisfy `αGPV ≤ 1.17`); any
+  query bound above `2³⁹` for these theorems (for the executable signer in `Q64.Scope512` on `Q64.Key64_512` keys,
+  `Q64.q64Final512` covers `K ≤ 2⁶⁴` signing attempts); and what S8 does not prove.
 - Falcon-1024 (`falcon1024_hopB`, `falcon1024_fixed_vs_true(43, 127)`, `falcon1024_hopB259`,
   `falcon1024_fixed_vs_true256(_43, _127)`): the same assumptions on every key (`KeyBP.Good σ1024 δ`). `δ43_1024` and
   `δ127_1024` are candidate tree errors. Hop B formalises no key expansion; the executable track's key expansion at
@@ -783,17 +868,20 @@ results are in [LIMITS.md](LIMITS.md).
   (`Exec.signX_refines1024`, tables cut at `N = 10`); `Exec.falcon1024_exec_vs_true(256)` state
   `Exec.falcon1024_fixed_vs_true(256)_checked` for the executable signer's world under `AdmN 10 C`, whose table
   condition holds by `#eval` ([LIMITS.md](LIMITS.md), E24; for ties to even also by kernel evaluation from 0.7.1). Its
-  integer ranges and words are `Exec.signX_word1024` and `Exec.sign32_eq_sign64_1024` (keys passing `checkRange …
-  σ1024q`, which holds by `#eval` only, E25); the word signer (`27 ≤ i ≤ 64`) is composed with hop B and the executable
-  SamplerZ in `Exec.falcon1024_exec_word_sampler_vs_true(256)`. The design-space equivalences of the signer are stated
-  at Falcon-1024 (`Exec.SignEquiv1024`); their table, stored-tree and key conditions hold by `#eval` only
-  ([LIMITS.md](LIMITS.md), E23, E25, E29, E30). The 12 pairs that differ have witnesses on KAT keys 0 and 2 whose 21
-  premises hold by `#eval` only (`Exec.SignWitness1024`, E28); the two sampler witnesses are kernel-checked. The
-  reference vectors are stated at Falcon-1024 (`Exec.refVec_sound1024`, `Exec.refVec_word1024`,
-  `Exec.refVec_exact1024`); that a vector exists for an input (`refVecB1024 … = some V`), and their key and table
-  conditions, hold by `#eval` ([LIMITS.md](LIMITS.md), E23, E24, E33; the table condition for ties to even also by
-  kernel evaluation from 0.7.1). The executable SamplerZ's closeness, hop and threshold step hold at Falcon-1024
-  (`Exec.lawZ_close1024`, `Exec.samplerZ_mgf1024`, `Exec.samplerZ_tv1024`, `Exec.sampler_hop1024`,
+  integer ranges and words are `Exec.signX_word1024` and `Exec.sign32_eq_sign64_1024` (keys passing
+  `checkRange … σ1024q`: at scale-first with the tables `twOkN rc 10` and `W = 19` it follows from `check1024` for
+  `i ≥ 31`, `Exec.checkRange_of_check1024`; otherwise it is not proved for any key; by `#eval`, E25, at multiply-first
+  it is `true` for the 100 round-3 KAT keys at `i = 64` and `false` at `i = 32`); the word signer (`27 ≤ i ≤ 64`) is
+  composed with hop B and the executable SamplerZ in `Exec.falcon1024_exec_word_sampler_vs_true(256)`. The design-space
+  equivalences of the signer are stated at Falcon-1024 (`Exec.SignEquiv1024`); their table, stored-tree and key
+  conditions hold by `#eval` only ([LIMITS.md](LIMITS.md), E23, E25, E29, E30), except `checkRange` at scale-first at
+  `W = 19`, `i ≥ 31`, which follows from `check1024` and the tables (`Exec.checkRange_of_check1024`). The 12 pairs that
+  differ have witnesses on KAT keys 0 and 2 whose 21 premises hold by `#eval` only (`Exec.SignWitness1024`, E28); the
+  two sampler witnesses are kernel-checked. The reference vectors are stated at Falcon-1024 (`Exec.refVec_sound1024`,
+  `Exec.refVec_word1024`, `Exec.refVec_exact1024`); that a vector exists for an input (`refVecB1024 … = some V`), and
+  their key and table conditions, hold by `#eval` ([LIMITS.md](LIMITS.md), E23, E24, E33; the table condition for ties
+  to even also by kernel evaluation from 0.7.1). The executable SamplerZ's closeness, hop and threshold step hold at
+  Falcon-1024 (`Exec.lawZ_close1024`, `Exec.samplerZ_mgf1024`, `Exec.samplerZ_tv1024`, `Exec.sampler_hop1024`,
   `Exec.thresh_sampler1024`, `Exec.thresh_sampler1024_256`), and `Exec.falcon1024_exec_sampler_vs_true(256)` compose
   them with the signer (λ = 256: meaningful only with shift rejection; on keys passing `Exec.check1024`:
   `Exec.falcon1024_exec_sampler_vs_true(256)_checked`, `Exec.sampKey1024Equiv`). Theorem 2 enters at `λ = 128` (hop A)
@@ -801,11 +889,12 @@ results are in [LIMITS.md](LIMITS.md).
   `certs256`, `certs259`; query bounds above `2²⁹` (composed), `2³⁸` (hop B at `λ = 131`) or `2⁵³` (hop B at `λ = 259`,
   budget `K·s2B1024 41.5 δ ≤ 2⁻¹⁰` a hypothesis) are not covered by these theorems (for the executable signer in
   `Q64.Scope1024` on `Q64.Key64` keys, `Q64.q64Final1024` covers `K ≤ 2⁶⁴` signing attempts).
-
-Open: a proof, for some key, that key expansion gives `Close δ`; NTRUSolve; the range of the true leaves; the
-multiply-first order; the split path; query bounds above `2³⁹` (Falcon-512) and `2²⁹` (Falcon-1024) for the
-theorems of this section. The 0.7.0 results are about the executable signer in `Q64.Scope1024` / `Q64.Scope512` on
-`Q64.Key64` / `Q64.Key64_512` keys, at `K ≤ 2⁶⁴` signing attempts
+Open: a proof, for some key, that key expansion gives `Close δ`; NTRUSolve; the range of the true leaves for these keys
+(proved for raw keys with `fG − gF = q` and `αGPV ≤ 1.17` in `Exec.HybridTree`, not composed; at Falcon-512 a leaf of
+the exact tree is below `σmin` for `αGPV` in `(σ512/(σmin·√q), 1.17]`, `Exec.RawKey.trueTree_gpv512_gap`); the
+multiply-first order; the split path; query bounds above `2³⁹` (Falcon-512) and `2²⁹` (Falcon-1024) for the theorems of
+this section. The 0.7.0 results are about the executable signer in `Q64.Scope1024` / `Q64.Scope512` on `Q64.Key64` /
+`Q64.Key64_512` keys, at `K ≤ 2⁶⁴` signing attempts
 ([above](#results-at-264-signing-attempts-falcon-1024-and-falcon-512)).
 
 ## Building
@@ -848,13 +937,32 @@ a tree that differs from the release only in this paragraph, with dependencies f
 source (no prebuilt `.olean` in the tree) and nothing fetched by Lake: no warnings, and every guarded `#print axioms`
 reports only `propext`, `Classical.choice` and `Quot.sound`. After the cold build, every `#eval` fact listed for 0.7.0
 above was re-run: each output equals the recorded one (run times excepted), and the vector files have the sha256 in
-`SHA256SUMS`. The closure of the 248 theorems and 7 definitions named in the result tables of 0.7.0's README, and of the
-four theorems of `test/ScopeKernel.lean`, was accepted by `lake check --paranoid` (Lean's kernel in paranoid and default
-mode, lean4lean, nanoda, con-leche, con-ron) and by a newer nanoda built from its source, with no axioms beyond
-`propext`, `Classical.choice` and `Quot.sound`. 0.7.1 was not built on aarch64 (0.7.0 was; 0.7.1 changes docstrings and
-adds one test). Release 0.7.0 was also built from a fresh clone of this repository with freshly fetched dependencies
-(every `#eval` fact above reproduced). These checks say nothing about whether a statement means what the text above
-says.
+`SHA256SUMS`. The closure of the 248 theorems and 7 definitions written with their full names in the first column of the
+result tables of 0.7.0's README, and of the four theorems of `test/ScopeKernel.lean`, was accepted by
+`lake check --paranoid` (Lean's kernel in paranoid and default mode, lean4lean, nanoda, con-leche, con-ron) and by a
+newer nanoda built from its source, with no axioms beyond `propext`, `Classical.choice` and `Quot.sound`. Theorems the
+tables name only in other columns or only with `…`, `*` or parentheses, and `test/EndToEnd.lean`, were not roots of that
+check; of these, the 47 written with `…`, `*` or parentheses and the two theorems of `test/EndToEnd.lean` are not in its
+closure, and the others were not looked for. The 0.8.0 check below has all of them as roots. 0.7.1 was not built on
+aarch64 (0.7.0 was; 0.7.1 changes docstrings and adds one test). Release 0.7.0 was also built from a fresh clone of this
+repository with freshly fetched dependencies (every `#eval` fact above reproduced). These checks say nothing about
+whether a statement means what the text above says.
+
+For release 0.8.0, both commands were run on x86_64, cold, on a tree that differs from the release only in the text of
+`README.md` and `LIMITS.md`, with the dependencies at their pinned commits (the checkout of the 0.7.1 cold build,
+without local changes), every dependency module the build imports compiled from source (no prebuilt `.olean` in the
+tree) and nothing fetched by Lake: no warnings, and every guarded `#print axioms` reports only `propext`,
+`Classical.choice` and `Quot.sound`. After the cold build, every `#eval` fact listed for 0.7.0 above was re-run: each
+output equals the recorded one (run times excepted), and the vector files have the sha256 in `SHA256SUMS`. Every public
+theorem of 0.7.1 (2237) was restated with its 0.7.1 binders and statement as an `example` proved by the 0.8.0 theorem of
+the same name, its arguments passed by name; all 2237 elaborate against 0.8.0 without error. The closure of every public
+theorem of the 145 library modules (3003 theorem constants as Lean lists them, generated ones included) and of
+`test/Q64GAxioms.lean`, `test/Q64F5Axioms.lean`, `test/ScopeKernel.lean` and `test/EndToEnd.lean` (8), of a named copy
+of the end-to-end `example` of `test/EndToEnd.lean`, and of the 7 definitions written with their full names in the first
+column of the result tables, was accepted by `lake check --paranoid` (Lean's kernel in paranoid and default mode,
+lean4lean, nanoda, con-leche, con-ron) and by a newer nanoda built from its source, with no axioms beyond `propext`,
+`Classical.choice` and `Quot.sound`. 0.8.0 was not built on aarch64 (the last aarch64 build is 0.7.0's). These checks
+say nothing about whether a statement means what the text above says.
 
 ## Development
 
@@ -870,8 +978,8 @@ earlier module; `test/S7Axioms.lean` guards the four hop B theorems. 0.5.0 adds 
 `evidence/` and `scripts/`, and changes no earlier module. 0.6.0 adds the modules `Errors.Falcon1024Model`,
 `Errors.Falcon1024Abort`, `Errors.Falcon1024HopB`, `Exec.Falcon1024Codec`, `Exec.KeyCheck1024`, `Exec.SignRangeN`,
 `Exec.SignRange1024`, `Exec.SignRefine1024`, `Exec.SamplerCloseP`, `Exec.SamplerHop1024`, `Exec.SignWordHop1024`,
-`Exec.SampKeyCheck`, `Exec.SignEquiv1024`, `Exec.SignWitness1024`, `Exec.WitnessData1024` and `Exec.RefVec1024`, and
-the tests `test/ErrorsFalcon1024.lean`, `test/ExecFalcon1024.lean`, `test/ExecSampler1024.lean`,
+`Exec.SampKeyCheck`, `Exec.SignEquiv1024`, `Exec.SignWitness1024`, `Exec.WitnessData1024` and `Exec.RefVec1024`, and the
+tests `test/ErrorsFalcon1024.lean`, `test/ExecFalcon1024.lean`, `test/ExecSampler1024.lean`,
 `test/ExecSampKeyCheck.lean`, `test/ExecEquiv1024.lean`, `test/Compat050.lean`, `test/Compat050Exec.lean`,
 `test/Compat050Defs.lean` (`Axioms` roots) and `test/ExecEquivEval1024.lean`, `test/ExecEquivEval1024Sig.lean`. It adds
 the evidence folders `key-check-1024-d43/`, `key-check-1024-d127/`, `range-1024/`, `sampler-1024/` and `vectors-1024/`,
@@ -897,7 +1005,19 @@ tests `test/Q64Axioms.lean`, `test/Q64BAxioms.lean`, `test/Q64CAxioms.lean`, `te
 `falcon512-KAT.rsp`. In earlier modules it adds `Errors.GaussTail.tail_le_falcon` (`kappa_falcon` is proved from it) and
 changes two docstrings (`Errors.Falcon1024HopB`, `Exec.SamplerHop1024`); every 0.5.0 and 0.6.0 theorem statement still
 elaborates and is proved as stated (checked before release by examples generated from the 0.5.0 sources and from the
-0.6.0 sources). 0.7.1 adds the test `test/ScopeKernel.lean` (an `Axioms` root).
+0.6.0 sources). 0.7.1 adds the test `test/ScopeKernel.lean` (an `Axioms` root). 0.8.0 adds the modules
+`Errors.LDLHybrid`, `Exec.HybridTree`, `Exec.RangeOfCheck`, `Exec.RangeOfCheck1024`, `Exec.SignRangeP`,
+`Exec.RangeOfCheckYes`, `Exec.WordHopOfCheck`, `Exec.ExpandErr`, `Exec.ExpandErrTree`, `Exec.StoreReal`,
+`Exec.RootBound`, `Exec.SignCore` and `Exec.TheoremB`, and the tests `test/ExecRangeOfCheck.lean`,
+`test/ExecHybridTree.lean`, `test/ExecRangeOfCheckYes.lean`, `test/ExecExpandErr.lean`, `test/ExecStoreReal.lean` and
+`test/ExecTheoremB.lean` (`Axioms` roots). In earlier modules it adds lemmas and one definition (`Errors.LDL.hm_le_am`,
+`Errors.LDL.one_div_hm`, `Errors.LDL.one_div_am_le`; `Exec.Cx.nUB_le_norm_add`, `Exec.Cx.nUB_le_of_nsq`;
+`Exec.RawKey.fgNormSq`, `Exec.RawKey.g00_eq_fgNormSq`, `Exec.RawKey.fgNormSq_pos`; `Exec.foldl_max_le`, `Exec.nmax_le`,
+`Exec.nmax_nonneg`), shortens the proofs of `Exec.root_premises` (with the `fgNormSq` lemmas) and `Exec.ffldl_inv` (with
+`Errors.HopB.splitE_am_hm`; `Q64.Weights` now imports `Errors.LDLHybrid`), and changes docstrings in `Errors.SignModel`,
+`Errors.FFSampModel`, `Errors.Falcon1024Model`, `Errors.FalconProved`, `Errors.HopB`, `Errors.LDLStep`,
+`Exec.SignRange`, `Exec.SignRange1024`, `Exec.SignWordHop`, `Exec.SignWordHop1024`, `Exec.SignEquiv1024` and
+`Exec.SampKeyCheck`; no earlier statement changes.
 
 ## Acknowledgements
 

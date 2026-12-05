@@ -41,12 +41,13 @@ format, §7, tag 21).
 
 Keys. The keys are any with `Key`'s bounds (two of the checks of the paper's modified NTRUGen, Alg.
 2). Falcon round-3 key generation and that of NIST's 2025 FIPS 206 preview do not run them: the
-checks `γf,g = 255` (l. 7, §8.3), `γF,G = 3500` (l. 13, §8.4), `γhybrid = 4` (l. 8, §8.5), `γroot =
-24` (l. 14-15, §8.6) and the `‖ℓ̂‖∞` check of `FTree` are in neither (NIST plans to add the checks
-later formats need, pqc-forum, 2026-09-28; not modelled). `Key` states the first two on the exact
-FFT; keygen runs them in fixed point, so they hold only up to keygen's rounding (not formalised).
-The root `ℓ̂` bound comes from `γroot` directly (Lemma 7 (12)); the inner one uses Lemma 8 (16),
-which is pen-and-paper only.
+checks `γf,g = 255` (l. 7, §8.3), `γF,G = 3500` (l. 13, §8.4), `γhybrid = 4` (l. 8, §8.5),
+`γroot = 24` (l. 14-15, §8.6) and the `‖ℓ̂‖∞` check of `FTree` are in neither (NIST plans to add the
+checks later formats need, pqc-forum, 2026-09-28; not modelled). `Key` states the first two on the
+exact FFT; keygen runs them in fixed point, so they hold only up to keygen's rounding (not
+formalised). The root `ℓ̂` bound comes from `γroot` directly (Lemma 7 (12)); the inner one uses
+Lemma 8 (16), proved for the exact tree of a raw key with `fG - gF = q` and αhybrid ≤ 4 in
+`Exec.HybridTree` (not for this model's stored tree).
 
 Remaining hypotheses (all local): `ρ : Arith`, each operation within its bound, including the
 twiddle tables within `0.7072·2⁻⁶³` of the exact roots and `c/q` within `½` ulp at tag 0 (the paper

@@ -23,11 +23,12 @@ assume `27 ≤ i` (the `bc` fit of `checkRange` gives only `i ≥ 26`). Theorems
 `signX` on `(i + 64)`-bit words is the unbounded one, `27 ≤ i ≤ 64`), `sign32_eq_sign64_1024`.
 
 Not proved here: that any key passes `check1024` or `checkRange … σ1024q` (not proved for any key;
-`#eval` runs of `checkRangeA` on round-3 KAT keys are evidence, not kernel proofs); the theorems
-for `i < 27` or `i > 64`; sampler answers outside `⌊t̄⌋ ± W` (only `clampS W`); that a word
-implementation of each operation computes `Fx.wrap` of the unbounded result; the whole signer
-`signMsgX` on words here (only the attempt `signX`; the signer: `signMsgX_word1024`,
-`Exec.SignEquiv1024`). -/
+at scale-first, `W = 19`, `i ≥ 31`, with tables `twOkN C.x.rc 10`, `check1024` implies `checkRange`:
+`Exec.RangeOfCheck1024`; `#eval` runs of `checkRangeA` on round-3 KAT keys are evidence, not kernel
+proofs); the theorems for `i < 27` or `i > 64`; sampler answers outside `⌊t̄⌋ ± W` (only
+`clampS W`); that a word implementation of each operation computes `Fx.wrap` of the unbounded
+result; the whole signer `signMsgX` on words here (only the attempt `signX`; the signer:
+`signMsgX_word1024`, `Exec.SignEquiv1024`). -/
 
 @[expose] public section
 

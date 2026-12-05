@@ -32,8 +32,9 @@ The stored tree is an `FTree`: a tree with every leaf `σ̄ ∈ [σmin, σmax]` 
 supplies `CallP.stored`'s range, and `‖ℓ̂‖∞ ≤ 24.0001` at the root, `≤ 0.9923` below (`lam512`). The
 `ℓ̂` check is added here; it is not in Falcon round 3 or the FIPS 206 draft. Up to the rounding of
 the stored tree (not formalised), the root bound is the paper's `γroot = 24` (Alg. 2 l. 14-15, Lemma
-7 (12)); the inner bound follows from `γhybrid = 4` (l. 8, §8.5) through Lemma 8 (16), which is
-pen-and-paper only (not formalised). Nothing ties the tree to the key `f, F` of `SignModel.Key`.
+7 (12)); the inner bound follows from `γhybrid = 4` (l. 8, §8.5) through Lemma 8 (16), proved for
+the exact tree of a raw key with `fG - gF = q` and αhybrid ≤ 4 (`Exec.RawKey.trueTree_hybrid4`), not
+for this model's stored tree. Nothing ties the tree to the key `f, F` of `SignModel.Key`.
 
 `ffs` returns the integers `z` (`ilv`) together with `ẑ`. Recovering `z` from the computed FFT form
 (invFFT and rounding, which needs merge errors `< 1/2`) is not modelled.

@@ -190,6 +190,18 @@ theorem norm_le_nmax {L : ℕ} (v : Out L → Cx 64) (o : Out L) : ‖(v o).toC�
   unfold nmax
   exact (Cx.norm_le_nUB _).trans (by exact_mod_cast h)
 
+theorem foldl_max_le {α : Type*} (g : α → ℚ) {B : ℚ} (h : ∀ j, g j ≤ B) :
+    ∀ (l : List α) (b : ℚ), b ≤ B → l.foldl (fun b j => max b (g j)) b ≤ B
+  | [], _, hb => hb
+  | j :: l, _, hb => foldl_max_le g h l _ (max_le hb (h j))
+
+theorem nmax_le {L : ℕ} (v : Out L → Cx 64) {B : ℚ} (hB : 0 ≤ B) (h : ∀ o, (v o).nUB ≤ B) :
+    nmax L v ≤ B :=
+  foldl_max_le (fun j => (v (Out.ofIdx L j)).nUB) (fun _ => h _) _ _ hB
+
+theorem nmax_nonneg {L : ℕ} (v : Out L → Cx 64) : 0 ≤ nmax L v :=
+  (le_foldl_max (fun j => (v (Out.ofIdx L j)).nUB) (List.range (2 ^ L)) 0).1
+
 /-! ## The FFT -/
 
 theorem evens_castC {L : ℕ} (a : Fin (2 ^ (L + 1)) → ℤ) :

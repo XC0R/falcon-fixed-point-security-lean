@@ -145,6 +145,15 @@ theorem Cx.norm_le_of_nsq {f : ℕ} {z : Cx f} {q : ℚ} {R : ℝ} (hq : 0 ≤ q
   ((pow_le_pow_iff_left₀ (norm_nonneg _) (by exact_mod_cast hq) two_ne_zero).1
     (by rw [Cx.norm_sq_eq_nsq]; exact_mod_cast h)).trans hR
 
+theorem Cx.nUB_le_of_nsq {f : ℕ} {z : Cx f} {R : ℚ} (hR : 0 ≤ R) (h : z.nsq ≤ R ^ 2) :
+    z.nUB ≤ R + 1 / 2 ^ f := by
+  have h1 := z.nUB_le_norm_add
+  have h2 : ‖z.toC‖ ≤ R := Cx.norm_le_of_nsq hR le_rfl h
+  have h3 : (z.nUB : ℝ) ≤ ((R + 1 / 2 ^ f : ℚ) : ℝ) := by
+    push_cast
+    linarith
+  exact_mod_cast h3
+
 /-- The conditions of `FTreeP` on a stored tree: leaves in `[σlo, σmax]`, `‖ℓ̂‖ ≤ Λq L` (Falcon-512,
 `FTree`: `σlo = σmin = 1.277833697`, `Λq = lam512q`). -/
 def CTree.Ok {f : ℕ} (σlo : ℚ := 1277833697 / 10 ^ 9) (Λq : ℕ → ℚ := lam512q) :
@@ -463,6 +472,26 @@ theorem ntru_root {logn : ℕ} (k : RawKey logn)
   push_cast
   rw [eq_sub_iff_add_eq, ← add_div, div_eq_iff h0]
   linear_combination -I
+
+/-- `u = ‖f̂‖² + ‖ĝ‖²` at a slot. -/
+noncomputable def RawKey.fgNormSq {logn : ℕ} (k : RawKey logn) (o : Out logn) : ℝ :=
+  ‖fftZ k.f o‖ ^ 2 + ‖fftZ k.g o‖ ^ 2
+
+theorem RawKey.g00_eq_fgNormSq {logn : ℕ} (k : RawKey logn) (o : Out logn) :
+    k.g00 o = (k.fgNormSq o : ℂ) := by
+  simp only [RawKey.g00, RawKey.fgNormSq, Complex.mul_conj, Complex.normSq_eq_norm_sq]
+  push_cast
+  ring
+
+theorem RawKey.fgNormSq_pos {logn : ℕ} (k : RawKey logn) (h : ntruB k = true) (o : Out logn) :
+    0 < k.fgNormSq o := by
+  rcases (add_nonneg (sq_nonneg ‖fftZ k.f o‖) (sq_nonneg ‖fftZ k.g o‖)).lt_or_eq with h0 | h0
+  · exact h0
+  · obtain ⟨hf, hg⟩ := (add_eq_zero_iff_of_nonneg (sq_nonneg _) (sq_nonneg _)).1 h0.symm
+    have hd := ntru_det k h o
+    rw [norm_eq_zero.1 (pow_eq_zero_iff two_ne_zero |>.1 hf),
+      norm_eq_zero.1 (pow_eq_zero_iff two_ne_zero |>.1 hg)] at hd
+    norm_num at hd
 
 theorem gramB_holds {logn : ℕ} (k : RawKey logn) :
     (∀ o, ((gramB P f k).1 o).Holds (k.g00 o)) ∧ (∀ o, ((gramB P f k).2.1 o).Holds (k.g10 o)) ∧

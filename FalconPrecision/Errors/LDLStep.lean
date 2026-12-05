@@ -12,10 +12,10 @@ public import Mathlib.Tactic
 
 At an inner level of ffLDL⋆ (ePrint 2026/1531 Alg. 5, lines 8-11) a diagonal value `D̂` is split by
 `splitfft`: for a pair of slots `x = D̂(ζ)`, `y = D̂(-ζ)` (real, self-adjoint) the child Gram matrix
-has `Ĝ00 = Ĝ11 = (x + y)/2` and `Ĝ10 = conj(ζ̄(x - y)/2)`, and LDL⋆ (Alg. 3) gives `D̂00 = (x +
-y)/2` (arithmetic mean) and `D̂11 = Ĝ00 - |Ĝ10|²/Ĝ00 = 2xy/(x + y)` (harmonic mean), `|L̂10| = |x -
-y|/(x + y)`. Both means are monotone and homogeneous, so a relative input error `ρ` stays `ρ`; the
-fixed-point step adds a local error. -/
+has `Ĝ00 = Ĝ11 = (x + y)/2` and `Ĝ10 = conj(ζ̄(x - y)/2)`, and LDL⋆ (Alg. 3) gives
+`D̂00 = (x + y)/2` (arithmetic mean) and `D̂11 = Ĝ00 - |Ĝ10|²/Ĝ00 = 2xy/(x + y)` (harmonic mean),
+`|L̂10| = |x - y|/(x + y)`. Both means are monotone and homogeneous, so a relative input error `ρ`
+stays `ρ`; the fixed-point step adds a local error. -/
 
 @[expose] public section
 
@@ -62,6 +62,23 @@ theorem abs_sub_div_le (lo hi x y : ℝ) (hlo : 0 < lo) (hx : lo ≤ x ∧ x ≤
   have hs : 0 < x + y := by linarith [hx.1, hy.1]
   rw [div_le_div_iff₀ hs (by linarith [hx.1, hx.2])]
   rcases abs_cases (x - y) with ⟨h, _⟩ | ⟨h, _⟩ <;> rw [h] <;> nlinarith [hx.1, hx.2, hy.1, hy.2]
+
+theorem hm_le_am {x y : ℝ} (hx : 0 < x) (hy : 0 < y) : hm x y ≤ am x y := by
+  unfold am hm
+  rw [div_le_div_iff₀ (by linarith) two_pos]
+  nlinarith [sq_nonneg (x - y)]
+
+theorem one_div_hm {x y : ℝ} (hx : 0 < x) (hy : 0 < y) : 1 / hm x y = (1 / x + 1 / y) / 2 := by
+  unfold hm
+  rw [one_div_div, div_add_div _ _ hx.ne' hy.ne', div_div]
+  ring
+
+theorem one_div_am_le {x y : ℝ} (hx : 0 < x) (hy : 0 < y) :
+    1 / am x y ≤ (1 / x + 1 / y) / 2 := by
+  unfold am
+  rw [one_div_div, div_add_div _ _ hx.ne' hy.ne', div_div,
+    div_le_div_iff₀ (by linarith) (by positivity)]
+  nlinarith [sq_nonneg (x - y)]
 
 /-- Relative closeness: `|x̂ - x| ≤ ρ·x`. -/
 def RelClose (ρ x xh : ℝ) : Prop := |xh - x| ≤ ρ * x

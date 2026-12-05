@@ -21,9 +21,11 @@ stored leaves and `t` the exact centres with the stored `ℓ̂`; then `hΔσ` is
 `falcon512_leaf` is not needed for it, and E is exact signing with the stored tree. The stored
 leaves must still lie in `[1.2778, 1.825]` (`CallP.hσ`): from a leaf check at key expansion (FIPS
 206 draft: `σ̄ ∈ [σmin, σmax]`, else `⊥`; `FFSampModel.FTree`), or from `falcon512_leaf` together
-with the true leaves in `[σmin, σmax]` (not formalised). Hop B, from the stored tree to the true
-tree (centre shift `(t1 - z1)(ℓ̂ - ℓ)`, leaves `σ̄ → σ`), hence any statement relative to exact
-Falcon, is not proved.
+with the true leaves in `[σmin, σmax]` (for a raw key with `fG - gF = q` and αGPV ≤ α:
+`Exec.RawKey.trueTree_gpv_leafIn`; at Falcon-512 not for every αGPV ≤ 1.17,
+`Exec.gpv512_sigmaMin_gap`; not composed). Hop B, from the stored tree to the true tree (centre
+shift `(t1 - z1)(ℓ̂ - ℓ)`, leaves `σ̄ → σ`), hence any statement relative to exact Falcon, is not
+proved.
 
 `hN` and `hS₂` are hypotheses here. `centers_budget` is the arithmetic that discharges `hS₂` for at
 most `2³⁸` ffSampling calls (restarts included), each with centre errors of ℓ2 norm at most

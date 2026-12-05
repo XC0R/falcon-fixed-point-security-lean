@@ -19,8 +19,10 @@ Assumptions and limits; every theorem of the track that builds on S8 or hop B in
   checked keys, `sampKey1024Equiv`, [below](#samplerz)), and the design-space equivalences and witnesses
   (`Exec.SignEquiv1024`, `Exec.SignWitness1024`, [below](#design-space-pairs)), and the reference vectors
   (`refVec_sound1024`, `refVec_word1024`, `refVec_exact1024`, `signX_log1024`, [below](#reference-vectors)), and the
-  `2⁶⁴` results, which are stated at both sizes ([below](#the-264-results-falcon-1024-and-falcon-512)). Falcon-1024 is
-  not covered otherwise.
+  `2⁶⁴` results, which are stated at both sizes ([below](#the-264-results-falcon-1024-and-falcon-512)), and, from 0.8.0,
+  `checkRange_of_check1024` and its corollaries and the Falcon-1024 forms of `Exec.RangeOfCheckYes`,
+  `Exec.WordHopOfCheck`, `Exec.HybridTree`, `Exec.ExpandErrTree`, `Exec.RootBound` and `Exec.TheoremB`
+  ([below](#theorem-b)). Falcon-1024 is not covered otherwise.
 - The reference is Falcon round 3 (specification v1.2) and its KAT file `falcon512-KAT.rsp` (sha256
   `dd75c946fdedef4ec46a2bee7e10c65c9126f1a839b9ced6921fd45f7354b5cd`; not in this repository,
   [evidence/README.md](evidence/README.md) says where to download it; the files that contain values from it are listed
@@ -30,7 +32,7 @@ Assumptions and limits; every theorem of the track that builds on S8 or hop B in
   values from it are listed in [NOTICE](NOTICE)); for SamplerZ at Falcon-1024 also the SamplerZ trace
   `test-vector-sampler-falcon1024.txt` of the same package (sha256
   `c07bc528284590a10d3d84e85446214107426bb7943f4e4aac9996ea93fd92cd`; not in this repository; what this repository
-  contains from it is listed in [NOTICE](NOTICE)). FIPS 206 is unpublished as of 2026-12-01; no conformance to it is
+  contains from it is listed in [NOTICE](NOTICE)). FIPS 206 is unpublished as of 2026-12-05; no conformance to it is
   claimed. The FN-DSA encoding instance (`fndsaProv`, `fndsaProvV`) is a provisional reading of NIST's FIPS 206 status
   talk (Perlner, 2025), with placeholders for unpinned fields, and is tested against no FN-DSA data.
 - Binary64 (floating-point) implementations are not modelled: the round-3 reference signer and c-fn-dsa are outside
@@ -39,11 +41,12 @@ Assumptions and limits; every theorem of the track that builds on S8 or hop B in
   orders), the split (`t_frac`) target path, half-spectrum storage and Newton–Raphson division or square root are not
   modelled.
 - `#eval` evaluates compiled code with Lean's interpreter; the kernel does not check it. The theorems use `#eval`
-results only as premises (`check … = true`, `checkRange … = true`, `entryOkB e = true`, `wit*B = true`, `wit*B1024 =
-true`, `refVecB … = some V`, `refVecB1024 … = some V`, and `twOk rc = true`, `twOkN rc 10 = true` (directly or as fields
-of `Adm C`, `AdmN 10 C`)); no theorem of the library asserts a premise (from 0.7.1 the test `test/ScopeKernel.lean`
-proves `twOk .halfEven = true` and `twOkN .halfEven 10 = true` by kernel evaluation). Trust in an `#eval` fact is trust
-in the Lean compiler and runtime.
+results only as premises (`check … = true`, `checkRange … = true`, `entryOkB e = true`, `wit*B = true`,
+`wit*B1024 = true`, `refVecB … = some V`, `refVecB1024 … = some V`, and `twOk rc = true`, `twOkN rc 10 = true` (directly
+or as fields of `Adm C`, `AdmN 10 C`)); no theorem of the library asserts a premise (from 0.7.1 the test
+`test/ScopeKernel.lean` proves `twOk .halfEven = true` and `twOkN .halfEven 10 = true` by kernel evaluation). At
+scale-first, `checkRange` at `W = 19` follows from the check and the tables for `i ≥ 29` (Falcon-1024: `i ≥ 31`),
+`Exec.checkRange_of_check(1024)`. Trust in an `#eval` fact is trust in the Lean compiler and runtime.
 - Facts about keys and messages are about the 100 round-3 KAT entries (or the ones named): samples, not bounds over
   keys or inputs.
 - No UF-CMA game is defined (as in S7, S8 and hop B); the PRNG (SHAKE-256 driving SamplerZ) is not modelled.
@@ -74,13 +77,17 @@ in the Lean compiler and runtime.
 
 ## Key expansion and the check
 
-- That any key passes `check` is not proved: the key counts (E1-E3) are `#eval` results.
+- That any key passes `check` is not proved: the key counts (E1-E3) are `#eval` results. Theorem B
+  ([below](#theorem-b)) does not pass through `check`: it proves the parts of `check` that the 32 = 64 theorems use
+  (`SignCore`) from exact key quantities.
 - Key expansion runs in unbounded `Int`; `InRange` of the stored values is not checked, also in the theorems on words.
 - `check` bounds `FFT(f)` (255) and `FFT(F)` (3500) only, the halves of `γf,g`, `γF,G` that the theorems use; `FFT(g)`
-  and `FFT(G)` are not tested. Of the 100 KAT keys, keys 31, 52, 54, 65 pass `check` although
-  `‖FFT(g)‖∞ > 255` for them (260.3-287.4; float computation, not certified), so ePrint 2026/1531 Alg. 2 l. 7
-  would reject them. The 8 keys that fail `check` (27, 28, 37, 46, 47, 51, 81, 87) fail only `‖FFT(f)‖∞ ≤ 255`;
-  whether 255 should be raised is not addressed.
+  and `FFT(G)` are not tested. Of the 100 KAT keys, keys 31, 52, 54, 65 pass `check` although `‖FFT(g)‖∞ > 255` for them
+  (260.3-287.4; float computation, not certified), so ePrint 2026/1531 Alg. 2 l. 7 would reject them. The 8 keys that
+  fail `check` (27, 28, 37, 46, 47, 51, 81, 87) fail only `‖FFT(f)‖∞ ≤ 255`; whether 255 should be raised is not
+  addressed. At `‖FFT(f)‖∞ ≤ 444` and root bound 179 (ePrint 2026/1531's bounds without its Suggested checks, §8.3 item
+  2, eq. (40)), scale-first with tables `twOk`, 32.64 = 64.64 holds for keys passing `check` at those thresholds
+  (`Exec.sign32_eq_sign64_yes512`); whether these 8 keys pass that check is not evaluated.
 - `check` (as `checkFast`) was evaluated only at `dm = direct`, `root = plain`, `rm = rc ∈ {halfEven, halfUp}` and
   `xn ∈ {0, 16, 32}`; at `floor`, `halfAway`, `dm = invMul`, `root = ntru` and other `xn` it is unevaluated.
 - `checkFast` at `xn = 16` failed `realB` (every stored `ℓ̂` conjugate-symmetric) for key 1 under ties up (cause not
@@ -97,6 +104,31 @@ in the Lean compiler and runtime.
   `xn = 0`, on keys 0, 2 and 11 (E33). The checked theorems keep the other hypotheses of
   `Errors.HopB.falcon1024_fixed_vs_true` and `falcon1024_fixed_vs_true256` (`K ≤ 2²⁹`, `K·s2B1024 41.5 δ ≤ 2⁻⁹` resp.
   `2⁻¹⁰`, proved at `δ43q_1024` and `δ127q_1024`).
+- Lemma 8 of ePrint 2026/1531 (`Exec.HybridTree`, `Errors.HopB.ffldl_child_hybrid`): `ntruB` and `HybridLe α` are
+  premises, not proved for any key; the result is about the exact tree (for the stored tree at 64 fraction bits, under
+  further premises, `Exec.storeC_ok512`, `storeC_ok1024`) and is not composed with `check`/`check1024`, `falcon512_leaf`
+  (`hroot`) or `KeyB.Good`; eq. (15) is stated at the root (`RawKey.hybridLe_iff`, `RawKey.d11_realIn`) and at the
+  leaves; at the inner diagonals it is not stated for the tree (`LTree` stores factors and leaves only; one split:
+  `Errors.HopB.splitE_ldl_mem`).
+- The leaf range from αGPV (`Exec.HybridTree`): for a raw key with `fG − gF = q` and αGPV ≤ 1.17 (`GpvLe (117/100)`,
+  ePrint 2026/1531 eq. (6) over the FFT slots; that it is the spec's check (3.28) holds by Parseval and is not
+  formalised), the leaves of the exact tree lie in `[1.298280334, 1.8205]` at Falcon-1024 (`RawKey.trueTree_gpv1024`)
+  and in `[1.277833696, 1.8205]` at Falcon-512 (`RawKey.trueTree_gpv512`). At Falcon-512, spec Alg. 11 l. 2 ("It is
+  always the case that σ′ ∈ [σmin, σmax]") fails in exact arithmetic for αGPV in `(σ512/(σmin·√q), 1.17]`
+  (`σmin = 1.277833697`, spec Table 3.3): a raw key with `ntruB` and αGPV in that interval has a leaf of its exact tree
+  below `σmin` (`gpv512_sigmaMin_gap`; `RawKey.trueTree_gpv512_gap` at any `α` in the interval below αGPV; the interval
+  contains `(1.16999999993, 1.17]`, `gpv512_gap_witness`). No integer key with αGPV in that interval is claimed to
+  exist. That the stored leaves are `≥ σmin` is not proved for any key.
+- Keys with `ntruB`, `HybridLe 4` (resp. `α² ≤ 2¹⁹/q`, `HybridLe α`), `GpvLe (117/100)`, `‖F̂‖, ‖Ĝ‖ ≤ 3500` (resp.
+  `7365`) and `‖g10/g00‖ ≤ Λr ≤ 179` (resp. `614`; `RawKey.root_le512`, `root_le1024` prove eq. (40)'s bound as
+  `‖g10/g00‖ ≤ 178.61`, resp. `613.71`), with tables `twOkN P.rc 9` (resp. `10`), have, at `xn = 0` and every rounding
+  rule, division and root mode, a stored tree satisfying `CTree.Ok` at node bounds `Λq` with `255/257 + 2·10⁻⁶ ≤ Λq j`
+  below the root and `Λr + 2·10⁻⁹ ≤ Λq 8` (resp. `0.99898 ≤ Λq j` and `Λr + 2·10⁻⁸ ≤ Λq 9`) and at
+  `σlo ≤ 1.2778·(1 − 2·10⁻⁶)` (resp. `1.2982·(1 − 7·10⁻⁵)`), below SamplerZ's `σmin`, so not at the default `σlo` of
+  `check` (resp. `check1024`) (`storeC_ok512`, `storeC_ok1024`). `realB` of the stored tree is `storeC_realB` (ties to
+  even or ties away, tables `twConjN`, and in direct division nonzero divisors, `expandDivB`, which `expandDivB512`,
+  `expandDivB1024` prove at `xn = 0` under the premises above); the ball tests `normLeB`, `radOkB` of the check are not
+  addressed, so no key is proved to pass `check` or `check1024`; `n > 0` is not covered.
 - The query bounds `K ≤ 2³⁹` (Falcon-512) and `K ≤ 2²⁹` (Falcon-1024) above are those of these theorems; the `2⁶⁴`
   results take keys passing `check` (resp. `check1024`) and the extended check `check64_512` (resp. `check64`) and
   cover `K ≤ 2⁶⁴` signing attempts ([below](#the-264-results-falcon-1024-and-falcon-512)).
@@ -120,13 +152,26 @@ in the Lean compiler and runtime.
   passing `check1024` and `checkRange C i W k σ1024q`); the word theorems of the whole signer are stated at Falcon-512
   (`signMsgX_32_64`, `signMsgZ_32_64`) and at Falcon-1024 (`signMsgX_word1024`, `signMsgZ_word1024` for `27 ≤ i ≤ 64`,
   and `signMsgX_32_64_1024`, `signMsgZ_32_64_1024`; keys passing `check1024` and `checkRange C i W k σ1024q`); the query
-  count of the restart loop (`pathSum_signLoopX`) is stated at Falcon-512 only. The composition with the executable
-  SamplerZ is stated at Falcon-512 (`falcon512_exec_sampler_vs_true`, `falcon512_exec_word_sampler_vs_true`) and at
-  Falcon-1024 (`falcon1024_exec_sampler_vs_true(256)`, `falcon1024_exec_word_sampler_vs_true(256)`,
-  [SamplerZ](#samplerz)).
+  count of the restart loop (`pathSum_signLoopX`) is stated at Falcon-512 only. From 0.8.0 the 32.64 = 64.64 theorems
+  are also stated with `check` (resp. `check1024`) in place of `checkRange` (`sign32_eq_sign64_of_check`,
+  `signMsgZ_32_64_of_check`, `sign32_eq_sign64_1024_of_check`, `signMsgZ_32_64_1024_of_check`), over general thresholds
+  (`Exec.SignRangeP`, `Exec.SignCore`), at the thresholds of ePrint 2026/1531's "Yes" checks (`Exec.RangeOfCheckYes`),
+  and on exact key premises at `xn = 0` in place of `check` and `checkRange` (Theorem B, [below](#theorem-b)). The
+  composition with the executable SamplerZ is stated at Falcon-512 (`falcon512_exec_sampler_vs_true`,
+  `falcon512_exec_word_sampler_vs_true`) and at Falcon-1024 (`falcon1024_exec_sampler_vs_true(256)`,
+  `falcon1024_exec_word_sampler_vs_true(256)`, [SamplerZ](#samplerz)).
 - `signX_word`, `sign32_eq_sign64` and `leafX_im` are stated for `i ≤ 64` (`signX_word`: `1 ≤ i ≤ 64`), their
   Falcon-1024 versions for `27 ≤ i ≤ 64` (the leaf-centre certificate `gB_ten` needs `2^(i−1) ≥ 2²⁶`), and sampler
-  answers within `W` of `⌊t̄⌋`; that a key passes `checkRange` is established by `#eval` only (E4, E25).
+  answers within `W` of `⌊t̄⌋`. At scale-first with tables `twOk` (resp. `twOkN rc 10`) and `W = 19`, `checkRange`
+  follows from `check` for every `i ≥ 29` (`checkRange_of_check`; `checkRange_of_check1024`: `check1024`, `i ≥ 31`), so
+  `sign32_eq_sign64_of_check`, `signMsgZ_32_64_of_check` and their Falcon-1024 versions take `check` (resp.
+  `check1024`), the tables and scale-first in place of `checkRange`; at multiply-first, for `i < 29` (Falcon-1024:
+  `i < 31`) or for `W ≠ 19`, that a key passes `checkRange` is not proved (`#eval` evidence at `W = 19`, `i = 32`, `64`:
+  E4, E25). Over general thresholds (scale-first only, `1 ≤ i ≤ 64`, `Λq ≥ 0`): `signX_wordP` (`check`, `checkRange` and
+  `gBP … ≤ imE i`) and `signX_word_of_checkP` (`check` with `σlo ≥ 0` and `fB, FB ≤ 2⁴⁰`, tables `twOkN` and `SideP`).
+  At the "Yes" thresholds `sideY512` gives `SideP` for every `i ≥ 31` (Falcon-512) and `sideY1024` for every `i ≥ 35`
+  (Falcon-1024; below 35 it is not proved). With ePrint 2026/2431's `γroot = 32` (a Suggested check in 1531 Table 5),
+  `sideYR1024` gives it for every `i ≥ 31`.
 - Only the attempt `signX` is the signing oracle of the security theorems (with the query count
   `pathSum_signLoopX`); that the whole signer `signMsgX` (loop, salt, norm check) is the hop-B experiment is not
   proved. Compress and its restart (spec Alg. 10 l. 10-11) are not modelled: `signMsgX` outputs `s`.
@@ -164,8 +209,15 @@ in the Lean compiler and runtime.
   (`specK`, `specK1024`): `falcon512_exec_sampler_vs_true_checked`, `falcon1024_exec_sampler_vs_true(256)_checked`,
   `falcon1024_exec_sampler_vs_true(43, 127)_checked`, `falcon1024_exec_sampler_vs_true256(_43, _127)_checked`, and on
   words `falcon512_exec_word_sampler_vs_true_checked`, `falcon1024_exec_word_sampler_vs_true(256)_checked` (keys passing
-  the check and `checkRange`, `rKeyEquiv`, `rKey1024Equiv`), with the other hypotheses and constants unchanged. That any
-  key passes `check`, `check1024` or `checkRange` is established by `#eval` only.
+  the check and `checkRange`, `rKeyEquiv`, `rKey1024Equiv`), with the other hypotheses and constants unchanged; on keys
+  passing the check alone at scale-first, `W = 19`, `Adm C` / `AdmN 10 C`:
+  `falcon512_exec_word_sampler_vs_true_of_check` (`29 ≤ i ≤ 64`) and
+  `falcon1024_exec_word_sampler_vs_true(256)_of_check` (`31 ≤ i ≤ 64`). That any key passes `check` or `check1024` is
+  established by `#eval` only; at scale-first with the tables and `W = 19`, `checkRange` follows from them
+  (`checkRange_of_check`, `i ≥ 29`; `checkRange_of_check1024`, `i ≥ 31`); at multiply-first, for `i < 29` (Falcon-1024:
+  `i < 31`) or for `W ≠ 19`, that a key passes `checkRange` is not proved (`#eval` evidence at `W = 19`, `i = 32`, `64`:
+  E4, E25). Theorem B ([below](#theorem-b)) does not pass through `check` or `checkRange` and is not composed with these
+  security theorems.
 - `lawZ_close`, `samplerZ_mgf`, `samplerZ_tv` and `sampler_hop` are proved for `sampS c` (`falcon512S` with
   `σmin := c`) at every `c ∈ [1.277833697, 1.3]` (`SminOk c`; the upper end keeps `K0ZP·Θ ≤ 3/5`, `K0ZP_theta`) and
   stated at Falcon-512 and at Falcon-1024 (`falcon1024S`, `σmin = 1.298280334`, spec Table 3.3); other `σmax`, `ln 2`,
@@ -196,8 +248,9 @@ in the Lean compiler and runtime.
   message 0).
 - Words reduce only the attempt in `signMsgX_32_64`, `signMsgZ_32_64`, `signMsgX_32_64_1024`, `signMsgZ_32_64_1024`,
   `falcon512_exec_word_sampler_vs_true` and `falcon1024_exec_word_sampler_vs_true(256)` (the latter `27 ≤ i ≤ 64`, keys
-  passing `checkRange C i 19 · σ1024q`, E25 by `#eval` only); key expansion `storeC` runs in unbounded `Int` in both
-  signers.
+  passing `checkRange C i 19 · σ1024q`: implied by `check1024` for `31 ≤ i ≤ 64` (`checkRange_of_check1024`; scale-first
+  and `twOkN C.x.rc 10` are fields of `AdmN 10 C`); for `27 ≤ i ≤ 30` not proved for any key); key expansion `storeC`
+  runs in unbounded `Int` in both signers.
 - The `dm` and `root` equivalence is per key: the stored trees of KAT key 0 at `xn = 32` are equal by `#eval` (E14; key
   0 of `falcon1024-KAT.rsp` at Falcon-1024, E30); at `xn = 0` the pairs differ (witnesses). The `rc` equivalence (ties
   to even, ties up, ties away) rests on table and `σ` equality at 64 bits, by `#eval` (E13; at Falcon-1024 the tables at
@@ -256,6 +309,39 @@ in the Lean compiler and runtime.
 - The vector files are in `evidence/vectors/` (`d45/`, `d127/`) and `evidence/vectors-1024/` (`d43/`, `d127/`), each
   with `SHA256SUMS` (the Falcon-1024 files write `σ1024q` as `sigma1024q`, to stay ASCII).
 
+## Theorem B
+
+`Exec.sign32_eq_sign64_B512`, `Exec.signMsgZ_32_64_B512`, `Exec.sign32_eq_sign64_BR1024`, `Exec.signMsgZ_32_64_BR1024`,
+`Exec.signX_word_eq_64_B1024`, `Exec.signMsgZ_word_eq_64_B1024` ([README](README.md#signer), [design-space
+pairs](README.md#design-space-pairs)) and the theorems they are proved from (`Exec.SignCore`, `Exec.RootBound`,
+`Exec.ExpandErrTree`, `Exec.StoreReal`, `Exec.HybridTree`, `Exec.RangeOfCheckYes`). They take exact key premises
+(`ntruB`, `HybridLe`, `GpvLe (117/100)`, the `‖F̂‖, ‖Ĝ‖` bounds, and at Falcon-1024 with γroot `‖g10/g00‖ ≤ 32`) in
+place of `check` and `checkRange`. They state equality of the outputs of two signers, not validity or security of
+signatures, and are not composed with the security theorems of the track. They do not prove:
+- That any key satisfies the premises: no key is constructed; key generation (its rejection sampling and its own
+  fixed-point computation of the checks) is not modelled, so for a generated key the premises on exact values hold only
+  up to keygen's rounding.
+- That the key passes `check` or `check1024`: the ball tests `normLeB`, `radOkB` are not addressed; the parts of `check`
+  that the 32 = 64 proofs use (`SignCore`) are proved instead (`signCore_B512`, `signCore_BR1024`, `signCore_B1024`).
+- That `GpvLe` (ePrint 2026/1531 eq. (6) over the FFT slots) is the spec's check (3.28): equal by Parseval, not
+  formalised.
+- That the stored leaves are `≥ σmin`: the theorems use `σlo = 0`; the 32 = 64 proofs do not need it (see the leaf range
+  from αGPV, [above](#key-expansion-and-the-check)).
+- The LTYZ25 tweak of ePrint 2026/1531 Table 5 (§8.1), a sampler change: the `signMsgZ` forms use round-3 SamplerZ
+  (`falcon512S`, `falcon1024S`), and no `W = 19` bound is proved for an LTYZ25 sampler. §8.2's `‖a‖∞` bounds are not
+  needed.
+- That the tables pass `twOkN` and `twConjN` for a given rounding: premises; kernel-checked for ties to even
+  (`test/ScopeKernel.lean`, `test/ExecStoreReal.lean`), where `test/ExecTheoremB.lean` states the three signer forms
+  with them discharged.
+- Rounding `floor` or ties up; key expansion at `64 + n` bits, `n > 0`, or on words (`storeC` is unbounded `Int` in both
+  signers); that a word implementation of each operation computes `Fx.wrap` of the unbounded result; Compress and its
+  restart; the multiply-first order; `W ≠ 19` or a sampler other than SamplerZ in the `signMsgZ` forms.
+- Falcon-1024 thresholds from ePrint 2026/1531: it gives none, so NIST's condition at Falcon-1024 is not defined by that
+  paper; the Falcon-1024 forms use ePrint 2026/2431 §3.3's tuple B (`γhybrid² = 2¹⁹/q`, `γF,G = 7365`, `γroot = 32`),
+  with `≤` where 2026/2431 uses `<`.
+- 32.64 = 64.64 at Falcon-1024 without γroot (a Suggested check in ePrint 2026/1531 Table 5, §8.6): `SideP` is proved
+  only for `i ≥ 35` (`sideY1024`); this is not a proof that the outputs differ.
+
 ## The 2^64 results (Falcon-1024 and Falcon-512)
 
 `Q64.q64Final1024`, `Q64.q64Final512`, `Q64.worlds1024`, `Q64.worlds512` and the theorems of the `Q64` modules
@@ -269,10 +355,10 @@ expansion, with these additions:
   ties to even, `y/x`, plain root and `xn = 32`; the extended checks were evaluated at that point only. `Meaningful`
   does not exclude a check that accepts no key.
 - Scope: from 0.7.1 one concrete `C` (ties to even) is kernel-checked in `Scope1024` and `Scope512`
-  (`test/ScopeKernel.lean`: `scope1024_cScope`, `scope512_cScope`); for the other evaluated choices the field `AdmN 10
-  C`, resp. `Adm C` (which gives `AdmN 9 C`, `Adm.toN`), holds by `#eval` only (E24, E7), as for the theorems of 0.6.0
-  (the generic forms are `ScopeG 9 C`, `ScopeG 8 C`); the other fields fix no range checks, `1/q` at 77 bits, SamplerZ
-  with shift rejection and `xn = 32`. With saturated shifts (the spec's own SamplerZ) nothing is stated.
+  (`test/ScopeKernel.lean`: `scope1024_cScope`, `scope512_cScope`); for the other evaluated choices the field
+  `AdmN 10 C`, resp. `Adm C` (which gives `AdmN 9 C`, `Adm.toN`), holds by `#eval` only (E24, E7), as for the theorems
+  of 0.6.0 (the generic forms are `ScopeG 9 C`, `ScopeG 8 C`); the other fields fix no range checks, `1/q` at 77 bits,
+  SamplerZ with shift rejection and `xn = 32`. With saturated shifts (the spec's own SamplerZ) nothing is stated.
 - SamplerZ: per call `R_{a_S}(samplerZ ‖ D_{σ̄,t̄}) ≤ exp ε_S` (`Q64.hs1024`, `Q64.hs512`; `a_S = 8192`,
   `ε_S = 1800/2⁹⁰` for `tab79`, `a_S = 1280`, `ε_S = 6500/2⁹⁰` for the 72-bit table), with the loop cap
   `fuel = 128` included; the PRNG, SamplerZ's arithmetic exact in `ℚ` and `tab79` as above. The spec's statement

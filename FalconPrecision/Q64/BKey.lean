@@ -39,29 +39,16 @@ theorem root_premises {logn : ℕ} (k : RawKey logn) (h : ntruB k = true) :
   have hd := ntru_det k h
   have hg := isReal_fftZP k.g
   have hf := isReal_fftZP k.f
-  have e00 : ∀ o, k.g00 o =
-      ((Complex.normSq (fftZ k.g o) + Complex.normSq (fftZ k.f o) : ℝ) : ℂ) := fun o => by
-    simp only [RawKey.g00, Complex.mul_conj]; push_cast; ring
-  have hpos : ∀ o, 0 < Complex.normSq (fftZ k.g o) + Complex.normSq (fftZ k.f o) := fun o => by
-    have h1 := Complex.normSq_nonneg (fftZ k.g o)
-    have h2 := Complex.normSq_nonneg (fftZ k.f o)
-    rcases (add_nonneg h1 h2).lt_or_eq with h0 | h0
-    · exact h0
-    · exfalso
-      have e1 : fftZ k.g o = 0 := Complex.normSq_eq_zero.1 (by linarith)
-      have e2 : fftZ k.f o = 0 := Complex.normSq_eq_zero.1 (by linarith)
-      have := hd o
-      rw [e1, e2] at this
-      norm_num at this
   have hR00 : IsReal k.g00 := fun o => by
     simp only [RawKey.g00, hg o, hf o, map_add, map_mul, Complex.conj_conj]
   have hroot := fun o => (ntru_root k hd o).symm
   have hq : ((12289 ^ 2 : ℤ) : ℂ) = ((12289 ^ 2 : ℝ) : ℂ) := by push_cast; ring
-  refine ⟨fun o => by rw [e00]; exact Complex.ofReal_im _,
-    fun o => by rw [e00, Complex.ofReal_re]; exact hpos o, hR00, fun o => ?_, fun o => ?_, ?_⟩
-  · rw [hroot o, e00, hq, ← Complex.ofReal_div, Complex.ofReal_im]
-  · rw [hroot o, e00, hq, ← Complex.ofReal_div, Complex.ofReal_re]
-    exact div_pos (by norm_num) (hpos o)
+  refine ⟨fun o => by rw [k.g00_eq_fgNormSq]; exact Complex.ofReal_im _,
+    fun o => by rw [k.g00_eq_fgNormSq, Complex.ofReal_re]; exact k.fgNormSq_pos h o, hR00,
+    fun o => ?_, fun o => ?_, ?_⟩
+  · rw [hroot o, k.g00_eq_fgNormSq, hq, ← Complex.ofReal_div, Complex.ofReal_im]
+  · rw [hroot o, k.g00_eq_fgNormSq, hq, ← Complex.ofReal_div, Complex.ofReal_re]
+    exact div_pos (by norm_num) (k.fgNormSq_pos h o)
   · rw [show (fun o => k.g11 o - k.g10 o * conj (k.g10 o) / k.g00 o) =
       fun o => ((12289 ^ 2 : ℤ) : ℂ) / k.g00 o from funext hroot]
     intro o

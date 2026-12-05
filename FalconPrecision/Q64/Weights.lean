@@ -6,6 +6,7 @@ Authors: XC0R
 module
 
 public import FalconPrecision.Q64.Lin
+public import FalconPrecision.Errors.LDLHybrid
 
 /-! # Leaf weights of the backward tree map
 
@@ -137,43 +138,14 @@ theorem ffldl_inv {L : ℕ} {D : Out (L + 1) → ℂ} (hr : ∀ x, (D x).im = 0)
         (splitE D).1 o).re) ∧
       IsReal fun o => (splitE D).1 o - conj ((splitE D).2 o) * conj (conj ((splitE D).2 o)) /
         (splitE D).1 o := by
-  have key : ∀ o, ∃ x y : ℝ, 0 < x ∧ 0 < y ∧ (splitE D).1 o = (Errors.LDL.am x y : ℂ) ∧
-      (splitE D).1 o - conj ((splitE D).2 o) * conj (conj ((splitE D).2 o)) / (splitE D).1 o =
-        (Errors.LDL.hm x y : ℂ) := by
-    intro o
-    obtain ⟨x, hx⟩ : ∃ x : ℝ, D (o, false) = x :=
-      ⟨_, (Complex.conj_eq_iff_re.1 (Complex.conj_eq_iff_im.2 (hr _))).symm⟩
-    obtain ⟨y, hy⟩ : ∃ y : ℝ, D (o, true) = y :=
-      ⟨_, (Complex.conj_eq_iff_re.1 (Complex.conj_eq_iff_im.2 (hr _))).symm⟩
-    have hx0 : 0 < x := by simpa [hx] using hp (o, false)
-    have hy0 : 0 < y := by simpa [hy] using hp (o, true)
-    have ha : (splitE D).1 o = (Errors.LDL.am x y : ℂ) := by
-      change (D (o, false) + D (o, true)) / 2 = _
-      rw [hx, hy, Errors.LDL.am]
-      push_cast
-      ring
-    have hb : (splitE D).2 o = conj (zeta L o) * ((x - y : ℝ) : ℂ) / 2 := by
-      change conj (zeta L o) / 2 * (D (o, false) - D (o, true)) = _
-      rw [hx, hy]
-      push_cast
-      ring
-    refine ⟨x, y, hx0, hy0, ha, ?_⟩
-    rw [Complex.conj_conj, ← Complex.normSq_eq_conj_mul_self, Complex.normSq_eq_norm_sq, hb, ha,
-      ← (Errors.LDL.ldl_split x y (zeta L o) hx0 hy0 (norm_zeta L o)).1]
-    push_cast
-    ring
   have hR1 := isReal_splitE hR
   refine ⟨fun o => ?_, fun o => ?_, hR1.1, fun o => ?_, fun o => ?_, fun o => ?_⟩
-  · obtain ⟨x, y, -, -, ha, -⟩ := key o
-    rw [ha, Complex.ofReal_im]
-  · obtain ⟨x, y, hx, hy, ha, -⟩ := key o
-    rw [ha, Complex.ofReal_re, Errors.LDL.am]
-    linarith
-  · obtain ⟨x, y, -, -, -, hd⟩ := key o
-    rw [hd, Complex.ofReal_im]
-  · obtain ⟨x, y, hx, hy, -, hd⟩ := key o
-    rw [hd, Complex.ofReal_re, Errors.LDL.hm]
-    exact div_pos (mul_pos (mul_pos two_pos hx) hy) (add_pos hx hy)
+  · rw [(splitE_am_hm hr hp o).1, Complex.ofReal_im]
+  · rw [(splitE_am_hm hr hp o).1, Complex.ofReal_re, Errors.LDL.am]
+    linarith [hp (o, false), hp (o, true)]
+  · rw [(splitE_am_hm hr hp o).2.1, Complex.ofReal_im]
+  · rw [(splitE_am_hm hr hp o).2.1, Complex.ofReal_re, Errors.LDL.hm]
+    exact div_pos (mul_pos (mul_pos two_pos (hp _)) (hp _)) (add_pos (hp _) (hp _))
   · simp only [hR1.1 o, hR1.2 o, map_sub, map_mul, map_div₀, Complex.conj_conj]
 
 /-- At level 1, a real `D` that is the FFT of a real polynomial has `(split D).2 = 0`. -/

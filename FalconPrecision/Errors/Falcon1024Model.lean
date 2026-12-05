@@ -14,9 +14,10 @@ at Falcon-1024: `n = 1024`, ffSampling of depth 10, `σmin = 1.298280334` (spec 
 
 * Stored tree (`FTree1024`): leaves in `[σmin, σmax] = [1.298280334, 1.8205]`, `‖ℓ̂‖∞ ≤ lam1024 L`:
   `32.0001` at the root (`γroot = 32`, ePrint 2026/2431 §3.3, their tuple B) and `0.9990` below
-  (`≥ (α⁴ - 1)/(α⁴ + 1) = 0.99890…` at `α = γhybrid = 6.53`, the same tuple; Lemma 8 (16) of ePrint
-  2026/1531, pen-and-paper only). These are checks added by the model, as at Falcon-512; nothing
-  ties the tree to the key.
+  (`≥ (α⁴ - 1)/(α⁴ + 1) = 0.99890…` at `α = γhybrid = √(2¹⁹/q) ≈ 6.53`, the same tuple; Lemma 8 (16)
+  of ePrint 2026/1531, `Exec.RawKey.trueTree_hybrid1024` on the exact tree of a raw key with
+  `fG - gF = q`, αhybrid ≤ α, `0 < α`, `α² ≤ 2¹⁹/q`). These are checks added by the model, as at
+  Falcon-512; nothing ties the tree to the key.
 * Key (`Key1024`): `‖f̂‖∞ ≤ 256`, `‖F̂‖∞ ≤ 7365` on the exact FFTs (`γf,g`, `γF,G` of the same
   tuple, with `≤` where 2026/2431 uses `<`).
 * Range `R64_1024 = 2²⁷`: the route B′ bounds on the checked exact values at depth 10

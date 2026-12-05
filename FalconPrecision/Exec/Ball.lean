@@ -222,6 +222,14 @@ theorem norm_sq_eq_nsq (z : Cx f) : ‖z.toC‖ ^ 2 = (z.nsq : ℝ) := by
   rw [Complex.sq_norm, Complex.normSq_apply]
   simp [nsq, toC, Fx.toReal_eq_toRat]; ring
 
+theorem nUB_le_norm_add (z : Cx f) : (z.nUB : ℝ) ≤ ‖z.toC‖ + 1 / 2 ^ f := by
+  have e : (z.nUB : ℝ) = z.nLB + 1 / 2 ^ f := by
+    simp only [Cx.nUB, Cx.nLB]
+    push_cast
+    ring
+  rw [e]
+  linarith [z.nLB_le_norm]
+
 end Cx
 
 /-! ## Balls -/

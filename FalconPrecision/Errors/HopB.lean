@@ -53,7 +53,9 @@ the hypotheses of `Falcon.falcon512_exact64n'`. The clamp is a proof device (no 
 costs `≤ 2⁻¹⁴¹` in X and in Y (`eps141`). Proved in `HopBCore`: the true tree is real
 (`isReal_trueTree`). Not proved: a model of key expansion giving `Close δ` (at `p = 127` or
 `p = 63`), NTRUSolve (nothing ties `g, G` to `f, F`; `fG - gF = q` is not assumed), the true leaves'
-range (§4.1, from `αGPV ≤ 1.17`), and what hop A does not prove. -/
+range (§4.1, from `αGPV ≤ 1.17`; for a raw key with `fG - gF = q` and `αGPV ≤ 1.17`,
+`Exec.RawKey.trueTree_gpv512` gives `[1.277833696, 1.8205]`, not composed here), and what hop A does
+not prove. -/
 
 @[expose] public section
 

@@ -20,8 +20,10 @@ at `i = 64`: 64.64). On keys passing `check` and `checkRange`:
 `falcon512_exec_word_sampler_vs_true_checked` (`Exec.SampKeyCheck`).
 
 Not proved here: what `falcon512_exec_sampler_vs_true` does not prove; that any key passes
-`checkRange` (computed for round-3 KAT keys, not proved); key expansion `storeC` on words (unbounded
-`Int`: words reduce only the attempt `signX`). -/
+`checkRange` (not proved for any key; under `Adm C`, which holds the tables and the scale-first
+order, `check` implies `checkRange C i 19` for `29 ≤ i ≤ 64`: `checkRange_of_check`,
+`Exec.WordHopOfCheck`); key expansion `storeC` on words (unbounded `Int`: words reduce only the
+attempt `signX`). -/
 
 @[expose] public section
 

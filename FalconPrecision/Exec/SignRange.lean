@@ -31,12 +31,13 @@ The tree lemmas are the instances at the table cutoff `N = 9` of those of `Exec.
 cutoff, `fftW_wordN` at `N ≤ 10`; `gB K = gBP lam512 K` by `gB_eq_gBP`); Falcon-1024:
 `Exec.SignRange1024`.
 
-Not proved here: that any key passes `check` or `checkRange` (not proved for any key; round-3 KAT
-entry 0 passes `checkFast` (ties to even, `xn = 0`) at `δ45q` and `checkRangeA` (`cKat`:
-scale-first) at `i = 32`, `64`, `W = 19` by `#eval`, test/ExecRound3.lean); the theorems for
-`i > 64`; sampler answers outside `⌊t̄⌋ ± W` (only the clamped sampler `clampS W` is covered); that
-a word implementation of each operation computes `Fx.wrap` of the unbounded result; the whole
-signer `signMsgX` on words (only the attempt `signX`). -/
+Not proved here: that any key passes `check` or `checkRange` (not proved for any key; at
+scale-first, `W = 19`, `i ≥ 29`, with tables `twOk`, `check` implies `checkRange`:
+`Exec.RangeOfCheck`; round-3 KAT entry 0 passes `checkFast` (ties to even, `xn = 0`) at `δ45q` and
+`checkRangeA` (`cKat`: scale-first) at `i = 32`, `64`, `W = 19` by `#eval`, test/ExecRound3.lean);
+the theorems for `i > 64`; sampler answers outside `⌊t̄⌋ ± W` (only the clamped sampler `clampS W`
+is covered); that a word implementation of each operation computes `Fx.wrap` of the unbounded
+result; the whole signer `signMsgX` on words (only the attempt `signX`). -/
 
 @[expose] public section
 

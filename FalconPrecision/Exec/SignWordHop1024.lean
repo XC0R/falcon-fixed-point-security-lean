@@ -23,11 +23,12 @@ On keys passing `check1024` and `checkRange … σ1024q`:
 `falcon1024_exec_word_sampler_vs_true(256)_checked` (`Exec.SampKeyCheck`).
 
 Not proved here: what `falcon1024_exec_sampler_vs_true(256)` do not prove; that any key passes
-`checkRange … σ1024q` (not proved for any key; `#eval` runs of `checkRangeA` on round-3 KAT keys are
-evidence, E25); `i < 27` or `i > 64`; that a word implementation of each operation computes
-`Fx.wrap` of the unbounded result; key expansion `storeC` on words (unbounded `Int`: words reduce
-only the attempt `signX`, not the whole signer `signMsgX`; the signer on words: `signMsgX_word1024`,
-`Exec.SignEquiv1024`). -/
+`checkRange … σ1024q` (not proved for any key; under `AdmN 10 C` `check1024` implies it for
+`31 ≤ i ≤ 64`: `checkRange_of_check1024`, `Exec.WordHopOfCheck`; `#eval` runs of `checkRangeA` on
+round-3 KAT keys at `i = 32`, `64` are evidence, E25); `i < 27` or `i > 64`; that a word
+implementation of each operation computes `Fx.wrap` of the unbounded result; key expansion `storeC`
+on words (unbounded `Int`: words reduce only the attempt `signX`, not the whole signer `signMsgX`;
+the signer on words: `signMsgX_word1024`, `Exec.SignEquiv1024`). -/
 
 @[expose] public section
 

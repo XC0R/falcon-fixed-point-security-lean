@@ -27,11 +27,12 @@ public import FalconPrecision.Exec.SignWordHop1024
   `signMsgX_cap_add1024`: the restart cap. The other restart-loop and salt lemmas are stated at
   every size and need no copy: `loopR_add` (no size), `signMsgX_with_capP`, `signLoopX_oneP`.
 
-Not proved here: equalities for pairs that differ (witnesses: `Exec.SignWitness1024`); that any
-key passes `check1024` or `checkRange … σ1024q` (`#eval` evidence only); `i < 27` or `i > 64`;
-samplers outside `⌊t̄⌋ ± W` other than SamplerZ; key expansion `storeC` on words (unbounded `Int`
-in both signers); Compress and its restart (spec Alg. 10 l. 10-11), which `signMsgX` does not
-model. -/
+Not proved here: equalities for pairs that differ (witnesses: `Exec.SignWitness1024`); that any key
+passes `check1024` or `checkRange … σ1024q` (`#eval` evidence only; at scale-first with
+`twOkN C.x.rc 10` and `W = 19`, `check1024` implies `checkRange` for `i ≥ 31`:
+`Exec.checkRange_of_check1024`); `i < 27` or `i > 64`; samplers outside `⌊t̄⌋ ± W` other than
+SamplerZ; key expansion `storeC` on words (unbounded `Int` in both signers); Compress and its
+restart (spec Alg. 10 l. 10-11), which `signMsgX` does not model. -/
 
 @[expose] public section
 

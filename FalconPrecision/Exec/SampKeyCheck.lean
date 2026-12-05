@@ -37,8 +37,11 @@ Word signers: `rKeyEquiv : RKey C i δq ≃ CheckedRKey C i δq` (keys passing `
 `falcon1024_exec_word_sampler_vs_true256` with suffix `_checked` (`1 ≤ i ≤ 64` at Falcon-512,
 `27 ≤ i ≤ 64` at Falcon-1024; every other hypothesis and caveat of the original).
 
-Not proved here: that any key passes `check` or `check1024` (`#eval` runs of `checkFast` on
-round-3 KAT keys are not kernel proofs), nor `checkRange`. -/
+Not proved here: that any key passes `check` or `check1024` (`#eval` runs of `checkFast` on round-3
+KAT keys are not kernel proofs), nor `checkRange` (at scale-first with the tables and `W = 19` it
+follows from `check` for `i ≥ 29` and from `check1024` for `i ≥ 31`: `Exec.RangeOfCheck`,
+`Exec.RangeOfCheck1024`; the word theorems on keys passing the check alone:
+`Exec.WordHopOfCheck`). -/
 
 @[expose] public section
 
@@ -714,9 +717,11 @@ embedding `embedCR`; the leaf range of `SampKey` is derived from `check` (`rKeyE
 `falcon512_exec_word_sampler_vs_true`: `K ≤ 2³⁹`, `hδ`; with saturated shifts the additive `2⁻⁶¹`
 makes the statement empty for success `≤ 2⁻⁶¹` and is most of the threshold for `T ≤ 2⁶⁴`;
 hypotheses on ideal worlds only (`hE`, `hM`, `hF`, `hsamp`, `hI`); not proved: that any key passes
-`check` or `checkRange` (computed for round-3 KAT keys, not proved), what
-`falcon512_exec_sampler_vs_true` does not prove otherwise, key expansion `storeC` on words
-(unbounded `Int`: words reduce only the attempt `signX`). -/
+`check` (computed for round-3 KAT keys, not proved) or `checkRange` (under `Adm C` it follows from
+`check` for `29 ≤ i ≤ 64`: `checkRange_of_check`, `falcon512_exec_word_sampler_vs_true_of_check`;
+for `i < 29` not proved for any key), what `falcon512_exec_sampler_vs_true` does not prove
+otherwise, key expansion `storeC` on words (unbounded `Int`: words reduce only the attempt
+`signX`). -/
 theorem falcon512_exec_word_sampler_vs_true_checked [∀ t, Nonempty (aux t)]
     (C : Choices) (hC : Adm C) (hR : C.rchk = none) (hq77 : C.qinv = .w77) (i : ℕ) (hi : 1 ≤ i)
     (hi64 : i ≤ 64) (δq : ℕ → ℚ)
@@ -752,16 +757,18 @@ theorem falcon512_exec_word_sampler_vs_true_checked [∀ t, Nonempty (aux t)]
   rwa [embedR_toR] at h
 
 /-- **`falcon1024_exec_word_sampler_vs_true` on keys passing `check1024` and
-`checkRange C i 19 · σ1024q`** (`i = 32`: 32.64; `i = 64`: 64.64; `27 ≤ i ≤ 64`): the same
-statement for every experiment `oe` on such keys (`specKCR1024`), the signer whose attempts run on
+`checkRange C i 19 · σ1024q`** (`i = 32`: 32.64; `i = 64`: 64.64; `27 ≤ i ≤ 64`): the same statement
+for every experiment `oe` on such keys (`specKCR1024`), the signer whose attempts run on
 `(i + 64)`-bit words `execImplCR1024` and the embedding `embedCR1024`; the leaf range of
 `SampKey1024` is derived from `check1024` (`rKey1024Equiv`, `toR1024`, `embedR_toR1024`). With
 saturated shifts the additive `2⁻⁷⁰` makes the statement empty for success `≤ 2⁻⁷⁰` and is most of
 the threshold for `T ≤ 2⁵⁵`. Every other hypothesis, and what is not proved, are those of
 `falcon1024_exec_word_sampler_vs_true`: `AdmN 10 C` (by `#eval`; kernel-checked for ties to even),
 `K ≤ 2²⁹`, `hδ`; hypotheses on ideal worlds only (`hE`, `hM`, `hF`, `hsamp`, `hI`); not proved: that
-any key passes `check1024` or `checkRange … σ1024q` (`#eval` runs on round-3 KAT keys are evidence),
-`i < 27` or `i > 64`, what `falcon1024_exec_sampler_vs_true` does not prove otherwise, that a word
+any key passes `check1024` (`#eval` runs on round-3 KAT keys are evidence) or `checkRange … σ1024q`
+(under `AdmN 10 C` it follows from `check1024` for `31 ≤ i ≤ 64`: `checkRange_of_check1024`,
+`falcon1024_exec_word_sampler_vs_true_of_check`; for `27 ≤ i ≤ 30` not proved for any key), `i < 27`
+or `i > 64`, what `falcon1024_exec_sampler_vs_true` does not prove otherwise, that a word
 implementation of each operation computes `Fx.wrap` of the unbounded result, key expansion `storeC`
 on words (words reduce only the attempt `signX`, not the whole signer `signMsgX`). -/
 theorem falcon1024_exec_word_sampler_vs_true_checked [∀ t, Nonempty (aux t)]
@@ -798,19 +805,21 @@ theorem falcon1024_exec_word_sampler_vs_true_checked [∀ t, Nonempty (aux t)]
   rwa [embedR_toR1024] at h
 
 /-- **`falcon1024_exec_word_sampler_vs_true256` on keys passing `check1024` and
-`checkRange C i 19 · σ1024q`** (`27 ≤ i ≤ 64`): the same statement for every experiment `oe` on
-such keys (`specKCR1024`), the signer whose attempts run on `(i + 64)`-bit words `execImplCR1024`
-and the embedding `embedCR1024`; the leaf range of `SampKey1024` is derived from `check1024`
+`checkRange C i 19 · σ1024q`** (`27 ≤ i ≤ 64`): the same statement for every experiment `oe` on such
+keys (`specKCR1024`), the signer whose attempts run on `(i + 64)`-bit words `execImplCR1024` and the
+embedding `embedCR1024`; the leaf range of `SampKey1024` is derived from `check1024`
 (`rKey1024Equiv`, `toR1024`, `embedR_toR1024`). Meaningful only with shift rejection
 (`C.samp.shiftRej = true`, additive `0`): with saturated shifts the additive `2⁻⁷⁰` makes the
 statement empty for success `≤ 2⁻⁷⁰` and is most of the threshold for `T ≤ 2¹⁸³`. Every other
 hypothesis, and what is not proved, are those of `falcon1024_exec_word_sampler_vs_true256`:
 `AdmN 10 C` (by `#eval`; kernel-checked for ties to even), `K ≤ 2²⁹`, `hδ`; hypotheses on ideal
-worlds only (`hE`, `hM`, `hF`, `hsamp`, `hI`); not proved: that any key passes `check1024` or
-`checkRange … σ1024q` (`#eval` runs on round-3 KAT keys are evidence), `i < 27` or `i > 64`, what
-`falcon1024_exec_sampler_vs_true256` does not prove otherwise, that a word implementation of each
-operation computes `Fx.wrap` of the unbounded result, key expansion `storeC` on words (words reduce
-only the attempt `signX`, not the whole signer `signMsgX`). -/
+worlds only (`hE`, `hM`, `hF`, `hsamp`, `hI`); not proved: that any key passes `check1024` (`#eval`
+runs on round-3 KAT keys are evidence) or `checkRange … σ1024q` (under `AdmN 10 C` it follows from
+`check1024` for `31 ≤ i ≤ 64`: `checkRange_of_check1024`,
+`falcon1024_exec_word_sampler_vs_true256_of_check`; for `27 ≤ i ≤ 30` not proved for any key),
+`i < 27` or `i > 64`, what `falcon1024_exec_sampler_vs_true256` does not prove otherwise, that a
+word implementation of each operation computes `Fx.wrap` of the unbounded result, key expansion
+`storeC` on words (words reduce only the attempt `signX`, not the whole signer `signMsgX`). -/
 theorem falcon1024_exec_word_sampler_vs_true256_checked [∀ t, Nonempty (aux t)]
     (C : Choices) (hC : AdmN 10 C) (hR : C.rchk = none) (hq77 : C.qinv = .w77) (i : ℕ)
     (hi27 : 27 ≤ i) (hi64 : i ≤ 64) (δq : ℕ → ℚ) (K : ℕ) (hK : K ≤ 2 ^ 29)
